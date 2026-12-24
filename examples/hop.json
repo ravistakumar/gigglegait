@@ -1,0 +1,51 @@
+{
+  "name": "Commander Pim",
+  "species": "the one-legged moon chicken",
+  "ground": "moon",
+  "body": {
+    "length": 0.95,
+    "height": 0.85,
+    "color": "#f4f1e6"
+  },
+  "legs": [
+    {
+      "at": 0.5,
+      "length": 1,
+      "joints": 2,
+      "thick": 0.13,
+      "pair": false,
+      "color": "#f08a24",
+      "feet": "flippers",
+      "feet_color": "#f08a24"
+    }
+  ],
+  "arms": [
+    {
+      "at": 0.35,
+      "length": 0.6,
+      "joints": 1,
+      "thick": 0.24,
+      "color": "#dcd6c2"
+    }
+  ],
+  "tail": {
+    "length": 0.5,
+    "joints": 1,
+    "thick": 0.22,
+    "color": "#d63c2f"
+  },
+  "head": {
+    "size": 0.55,
+    "color": "#f4f1e6",
+    "eyes": 2,
+    "ears": "none",
+    "mouth": "beak",
+    "hat": "🚩"
+  },
+  "narrator": {
+    "meet": "One leg. No air. No plan. The moon chicken is perfectly adapted to nothing.",
+    "first_try": "One small step, it thinks. It is right about the small.",
+    "learning": "There is no sound in space. We can only imagine what it is saying.",
+    "walks": "One giant leap. And then, because it cannot stop, another."
+  }
+}

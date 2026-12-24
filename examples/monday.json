@@ -1,0 +1,44 @@
+{
+  "name": "Monday",
+  "species": "the common Monday",
+  "ground": "grass",
+  "body": {
+    "length": 1.5,
+    "height": 1.35,
+    "color": "#6f7f95",
+    "pattern": "stripes",
+    "pattern_color": "#5a687c"
+  },
+  "legs": [
+    {
+      "at": 0.5,
+      "length": 0.6,
+      "joints": 2,
+      "thick": 0.22,
+      "feet": "shoes",
+      "feet_color": "#23262e"
+    }
+  ],
+  "arms": [
+    {
+      "at": 0.7,
+      "length": 1.15,
+      "joints": 2,
+      "thick": 0.13,
+      "holds": "☕"
+    }
+  ],
+  "head": {
+    "size": 0.6,
+    "color": "#8493a8",
+    "eyes": 1,
+    "ears": "none",
+    "mouth": "teeth"
+  },
+  "narrator": {
+    "meet": "The common Monday. It arrives every week, and no one has ever seen it coming.",
+    "first_try": "Before its first coffee, the Monday is not aware that it has legs.",
+    "learning": "It is still trying. That is, in the end, what a Monday is.",
+    "walks": "Slowly, heavily, it moves forward. And behind it, already, there is another."
+  }
+}

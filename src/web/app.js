@@ -1,0 +1,213 @@
+import { parseRecipe, RecipeError } from "../core/recipe.js";
+import { build, move, watch, note, TRIAL } from "../core/creature.js";
+import { STEP } from "../core/physics.js";
+import { learn } from "../core/learn.js";
+import { judge, GOOD } from "../core/report.js";
+import { chatPrompt, changePrompt, fixPrompt } from "../core/prompt.js";
+import { landscape, creature, subtitle, board, brand, LAND } from "./scene.js";
+import { listen, wake, mute, isMuted, tape, tune, cheer } from "./sound.js";
+import { EXAMPLES } from "./examples.js";
+
+const $ = (id) => document.getElementById(id), stage = $("stage"), pen = stage.getContext("2d"), online = location.protocol.startsWith("http");
+let current = null, rival = null, walked = null, show = null, film = null, problems = [], failed = null, link = "";
+
+function toast(message) { $("toast").textContent = message; $("toast").classList.add("on"); clearTimeout(toast.timer); toast.timer = setTimeout(() => $("toast").classList.remove("on"), 3200); }
+async function copy(value, done) {
+  try { await navigator.clipboard.writeText(value); } catch {
+    const t = document.createElement("textarea"); t.value = value; t.style.position = "fixed"; t.style.opacity = "0"; document.body.append(t); t.select(); const ok = document.execCommand("copy"); t.remove();
+    if (!ok) { toast("Your browser didn't allow copying."); return; }
+  }
+  toast(done);
+}
+function trouble(title, list, { fixable = true } = {}) {
+  problems = list; $("fix").hidden = !fixable; $("trouble").hidden = !list.length; $("trouble").querySelector("h3").textContent = title;
+  $("trouble").querySelector("ul").replaceChildren(...list.map((p) => Object.assign(document.createElement("li"), { textContent: p })));
+}
+
+// A pet is a recipe and everything it has learned: { recipe, best, samples, count, done, report }.
+const TRIES = 1600, STAGES = [14, 160, 640, TRIES];
+function adopt(recipe, habits = null) {
+  const pet = { recipe, first: null, samples: [], bests: [], count: 0, best: null, done: false, report: null, work: null };
+  if (habits) { pet.best = { habits, at: TRIES, tries: TRIES }; pet.done = true; pet.known = true; pet.report = judge(recipe, pet.best); pet.count = TRIES; } else pet.work = learn(recipe, { tries: TRIES });
+  return pet;
+}
+// Learns for a few milliseconds at a time, so the picture never stutters.
+function study(pet, ms) {
+  if (!pet.work) return; const until = performance.now() + ms;
+  do {
+    const { done, value: e } = pet.work.next();
+    if (done) { pet.best = { ...e, tries: TRIES }; pet.done = true; pet.work = null; pet.report = judge(pet.recipe, pet.best); if (pet === current) learned(); return; }
+    if (e.count <= 12 && (!pet.first || e.score < pet.first.score)) pet.first = { habits: e.habits, score: e.score, count: e.count }; pet.count = e.count; pet.best = { habits: e.best.habits, far: e.best.far }; if (e.better) pet.bests.push({ count: e.count, habits: e.habits, far: e.far }); if (e.count % 9 === 0) pet.samples.push(e.habits);
+  } while (performance.now() < until);
+}
+function learned() {
+  $("share").hidden = online && !current.report.works; makeLink();
+}
+
+// THE SHOW. meet → first → crowd → final → done
+const actor = (pet, habits, back = 0) => { const c = build(pet.recipe); for (const b of c.bones) b.x -= back; return { c, habits, w: watch(c), heard: new Map(), back }; };
+function begin(pet, part = "meet", others = null) { const s = { pet, rival: others, part: "", t: 0, ahead: 0, actors: [], cam: null, round: 0 }; enter(s, part); return s; }
+function enter(s, part) {
+  s.part = part; s.t = 0; s.ahead = 0; const p = s.pet;
+  if (part === "meet") s.actors = [actor(p, null)];
+  if (part === "first") s.actors = [actor(p, p.first.habits)];
+  if (part === "crowd") crowd(s);
+  if (part === "final") { s.actors = [actor(p, p.best.habits)]; if (s.rival) s.actors.unshift(actor(s.rival, s.rival.best.habits)); s.cam = null; if (s === show) main("Start again", s.rival ? race : walk); }
+  if (part === "done" && s === show) finish();
+}
+function crowd(s) { const l = s.pet.samples, from = Math.floor((STAGES[Math.min(2, s.round)] / 9)); s.actors = Array.from({ length: 7 }, (_, i) => actor(s.pet, l[(from + i) % l.length], (6 - i) * 0.35)); s.round++; s.actors.push(actor(s.pet, bestAt(s).habits)); }
+// The practice is shown in three parts. The counter never runs ahead of what has really been tried.
+const seen = (s) => { const i = Math.min(3, s.round); return Math.max(14, Math.min(s.pet.count, Math.round(STAGES[i - 1] + (STAGES[i] - STAGES[i - 1]) * Math.min(1, s.t / (times(s).crowd - 0.2))))); };
+const bestAt = (s) => s.pet.bests.findLast((b) => b.count <= seen(s)) ?? s.pet.best;
+const TIMES = { first: 4.2, crowd: 3.4, final: TRIAL }, FILM = { first: 3.6, crowd: 2.7, final: TRIAL }, times = (s) => (s.filmed ? FILM : TIMES);
+function play(s, dt) {
+  const clock = s.part === "final" ? s.actors.at(-1).c.time : 0, quick = s.filmed && clock > 3.5 && clock < 7.5; // a video hurries through the middle of the walk
+  s.t += dt; s.ahead = quick ? s.ahead + dt * 5 : Math.min(0.1, s.ahead + dt);
+  while (s.ahead >= STEP) {
+    s.ahead -= STEP; if (s.part === "meet") continue;
+    s.actors.forEach((a, i) => { const lead = i === s.actors.length - 1; if (s.part === "done") return; if (s.part === "final" && a.c.time >= TRIAL - 1e-9) return; move(a.c, a.habits); note(a.c, a.w); if (lead && !quick) listen(a.c, a.heard); });
+  }
+  const lead = s.actors.at(-1);
+  if (s.part === "first" && s.t > times(s).first) enter(s, "crowd");
+  else if (s.part === "crowd" && s.t > times(s).crowd) { if (s.round >= 3 && s.pet.done) enter(s, "final"); else enter(s, "crowd"); }
+  else if (s.part === "final" && lead.c.time >= TRIAL - 1e-6) enter(s, "done");
+}
+function words(s, narrow) {
+  const n = s.pet.recipe.narrator, r = s.pet.report, name = s.pet.recipe.name;
+  if (s.part === "meet") return { say: n.meet, big: name, small: s.pet.shared ? `A friend sent you this. Beat ${r.meters} m!` : s.pet.known ? s.pet.recipe.species : `${s.pet.recipe.species && !narrow ? `${s.pet.recipe.species}, ` : ""}has never walked before` };
+  if (s.part === "first") return { say: n.first_try, big: `Try ${s.pet.first.count}`, small: `${Math.max(0, s.actors[0].w.far).toFixed(1)} m` };
+  if (s.part === "crowd") return { say: n.learning, big: `Try ${seen(s).toLocaleString("en")}`, small: `Best so far: ${Math.max(0, bestAt(s).far).toFixed(1)} m` };
+  const a = s.actors.at(-1), far = a.w.far, line = r.works ? n.walks : "";
+  if (s.part === "final") return { say: s.t > 0.8 && s.t < 6 ? line : "", big: `${Math.max(0, far).toFixed(1)} m`, small: s.rival ? `${s.rival.recipe.name}: ${Math.max(0, s.actors[0].w.far).toFixed(1)} m` : `${Math.min(TRIAL, a.c.time).toFixed(1)} of ${TRIAL} seconds` };
+  if (s.rival) { const won = r.meters - s.rival.report.meters; return { say: "", big: won > 0 ? `${name} wins` : won < 0 ? `${s.rival.recipe.name} wins` : "A draw", small: `${r.meters} m against ${s.rival.report.meters} m` }; }
+  return { say: s.filmed && s.t > 1.8 ? "Describe yours to any AI and watch it learn: gigglegait" : r.works ? `${name} invented ${r.gait}.` : `${name} needs a different body.`, big: `${r.meters} m`, small: `in ${TRIAL} seconds` };
+}
+
+// The camera keeps the creature a little left of the middle.
+function camera(s, canvas, dpr, inset, dt) {
+  const w = canvas.width, h = canvas.height, left = (inset.left ?? 0) * dpr, bottom = inset.bottom * dpr, b = s.pet.recipe.body, all = s.actors.flatMap((a) => a.c.bones), lead = s.actors.at(-1).c;
+  const c0 = (s.size ??= (() => { const k = [build(s.pet.recipe), ...(s.rival ? [build(s.rival.recipe)] : [])].flatMap((c) => c.bones); return { tall: Math.max(...k.map((x) => x.y + x.r + x.h)) + s.pet.recipe.head.size, wide: Math.max(...k.map((x) => x.x)) - Math.min(...k.map((x) => x.x)) + 1 }; })());
+  const gy = h - bottom, room = gy - (inset.top + 74) * dpr, scale0 = Math.min(150 * dpr, room / (c0.tall * 1.18), (w - left) / (c0.wide * (s.part === "crowd" ? 2.1 : 1.75)));
+  let x = lead.torso.x + (s.part === "meet" || s.part === "done" ? 0.15 : 0.35) * b.length, scale = scale0;
+  if (s.rival && s.part !== "meet") { const f = s.actors[0].c.torso.x, gap = Math.abs(f - lead.torso.x); scale = Math.max(scale0 * 0.3, Math.min(scale0, (w - left) / (gap + c0.wide * 1.75))); x = (f + lead.torso.x) / 2; }
+  if (!s.cam) s.cam = { x, scale }; const k = 1 - Math.exp(-dt * 6); s.cam.x += (x - s.cam.x) * k; s.cam.scale += (scale - s.cam.scale) * k * 0.6;
+  const v = { w, h, dpr, left, gy, x: s.cam.x, scale: s.cam.scale, say: h - (inset.say ?? 30) * dpr, sky: inset.sky, brand: inset.brand, top: (inset.top ?? 0) * dpr, tall: c0.tall }, mid = left + (w - left) / 2;
+  v.sx = (m) => mid + (m - v.x) * v.scale; v.sy = (m) => gy - m * v.scale; v.wx = (p) => (p - mid) / v.scale + v.x; return v;
+}
+const lane = (v, down) => { const gy = v.gy + down * v.dpr; return { ...v, gy, sy: (m) => gy - m * v.scale }; };
+function paint(ctx, canvas, s, dpr, inset, dt, now) {
+  const v = camera(s, canvas, dpr, inset, dt), t = words(s, inset.sky), r = s.pet.report; landscape(ctx, v, s.pet.recipe.ground, { start: s.part !== "meet", finish: s.part === "done" && r.works ? r.meters : null });
+  s.actors.forEach((a, i) => { const lead = i === s.actors.length - 1, low = a.c.head.touch[0] > 0 || a.c.head.touch[1] > 0; if (low) a.ouch = a.c.time; creature(ctx, lane(v, !s.rival ? 0 : lead ? 24 : -14), a.c, { alpha: lead || s.rival ? 1 : 0.3, now: lead ? now : 0, mood: a.c.time - (a.ouch ?? -9) < 0.6 ? "fell" : "" }); });
+  board(ctx, v, t.big, t.small); if (inset.brand) brand(ctx, v, "gigglegait"); subtitle(ctx, v, t.say);
+}
+let last = 0;
+function tick(now) {
+  const dt = Math.min(0.1, (now - last) / 1000 || 0); last = now;
+  const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(stage.clientWidth * dpr), H = Math.round(stage.clientHeight * dpr), wide = innerWidth > 820;
+  if (stage.width !== W || stage.height !== H) { stage.width = W; stage.height = H; if (show) show.cam = null; }
+  if (show && !film) { play(show, dt); tune(show.part === "meet" ? "" : show.part); }
+  if (show) paint(pen, stage, show, dpr, wide ? { left: 372, top: 20, bottom: 272, say: 192 } : { top: 12, bottom: 196, sky: true }, dt, now);
+  if (film) film.tick(dt, now);
+  if (current?.work && show && show.part !== "meet") study(current, film ? 3 : 8);
+  requestAnimationFrame(tick);
+}
+
+function main(label, fn) { $("go").textContent = label; $("go").onclick = fn; }
+function teach() { if (film) return; wake(); while (current.work && current.count < 12) study(current, 1); // the clumsiest of the first twelve is the one to watch
+  $("facts").textContent = `${current.recipe.name} is practising…`; show = begin(current, "first"); $("race").hidden = true; main("Skip to the walk", skip); }
+function skip() { if (film) return; toast(current.done ? "" : "Still learning…"); if (!current.done) { while (current.work) study(current, 50); } $("toast").classList.remove("on"); walk(); }
+function walk() { if (film) return; wake(); show = begin(current, "final"); $("race").hidden = true; main("Start again", walk); }
+function race() { if (film) return; wake(); show = begin(current, "final", rival); $("race").hidden = true; main("Start again", race); }
+const highlight = (on) => { $("share").classList.toggle("main", on && online); $("film").classList.toggle("main", on && !online); };
+function finish() {
+  highlight(true);
+  const r = current.report; $("facts").textContent = r.works ? `${r.name}: ${r.meters} metres in ${r.seconds} seconds. It invented ${r.gait}.` : `${r.name} hasn't found a way to walk.`;
+  if (!r.works) trouble("It can't get going", r.problems); else if (!current.shared) walked = current;
+  cheer(show.rival ? current.report.meters >= show.rival.report.meters : current.report.works); main("Walk again", walk);
+  $("race").hidden = !rival || rival === current; if (rival) $("race").textContent = show.rival ? "Race again" : `Race ${rival.recipe.name}`;
+}
+
+function open(input, { key = null, shared = false } = {}) {
+  let recipe, habits = null;
+  try {
+    let data = input; if (typeof input === "string" && shared) data = JSON.parse(input);
+    if (shared && data?.recipe) { habits = Array.isArray(data.habits) ? data.habits.map(Number) : null; data = data.recipe; }
+    recipe = parseRecipe(data); if (habits && (habits.length !== build(recipe).knobs.length || habits.some((h) => !(h >= 0 && h <= 1)))) habits = null;
+  } catch (e) {
+    if (!(e instanceof RecipeError)) console.error(e); failed = shared ? null : input;
+    trouble("This recipe needs a fix first", e instanceof RecipeError ? e.problems : ["gigglegait couldn't build this creature. Ask your AI for a simpler one."], { fixable: !shared }); return false;
+  }
+  if (walked && !rival?.shared && walked.recipe.name !== recipe.name) rival = walked; // race the last creature that walked, or the one a friend sent
+  current = adopt(recipe, habits); $("share").hidden = false; highlight(false); failed = null; link = ""; trouble("", []); $("race").hidden = true; show = begin(current);
+  document.body.style.background = LAND[recipe.ground].ground; document.title = `${recipe.name}, a gigglegait creature`;
+  stage.setAttribute("aria-label", `${recipe.name}${recipe.species ? `, ${recipe.species}` : ""}. ${Object.values(recipe.narrator).join(" ")}`);
+  $("facts").textContent = `${recipe.name} is waiting for you to teach it.`; for (const b of $("shelf").children) b.setAttribute("aria-current", String(b.dataset.key === key));
+  if (habits) { learned(); if (shared && online) { rival = current; current.shared = true; } main("Watch it walk", walk); } else main(`Teach ${recipe.name.length < 16 ? recipe.name : "it"} to walk`, teach);
+  return true;
+}
+
+const mode = () => document.querySelector("[name=mode]:checked").value, hints = { new: "My brother Tom, who is very tall and always late", change: "Give it one more leg and put it on the moon" };
+document.querySelectorAll("[name=mode]").forEach((r) => (r.onchange = () => { $("wish").placeholder = hints[mode()]; })); $("wish").placeholder = hints.new;
+$("copy").onclick = () => copy(mode() === "change" && current ? changePrompt($("wish").value, current.recipe) : chatPrompt($("wish").value), "Copied. Now paste it into your AI.");
+$("fix").onclick = () => copy(fixPrompt(problems, failed ?? current?.recipe), "Copied. Paste it into the same chat.");
+let typing;
+function readAnswer() {
+  if (film) return; if (!$("answer").value.trim()) { trouble("", []); return; }
+  if (open($("answer").value)) { history.replaceState(null, "", location.pathname + location.search); if (innerWidth <= 820) scrollTo({ top: 0, behavior: "smooth" }); toast("It's alive. Teach it to walk."); }
+}
+$("answer").addEventListener("paste", () => setTimeout(readAnswer));
+$("answer").addEventListener("input", (e) => { clearTimeout(typing); if (e.inputType !== "insertFromPaste") typing = setTimeout(readAnswer, 700); });
+$("race").onclick = race;
+const SVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="${d}"/></svg>`, ON = SVG("M16.5 8.5a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"), OFF = SVG("m17 9 5 6m0-6-5 6");
+$("sound").innerHTML = ON;
+$("sound").onclick = () => { const m = !isMuted(); mute(m); $("sound").innerHTML = m ? OFF : ON; $("sound").setAttribute("aria-label", m ? "Turn the sound on" : "Turn the sound off"); };
+
+// Films the whole story in a square, with sound, right here in the browser.
+const kind = typeof MediaRecorder === "undefined" ? null : ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"].find((t) => MediaRecorder.isTypeSupported(t));
+if (!kind || !stage.captureStream) $("film").hidden = true;
+const slug = (n) => n.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "creature";
+function save(url, name) { const a = document.createElement("a"); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
+$("film").onclick = () => {
+  if (film) { film.cancel(); return; } if (!current) return; wake(); while (current.work) study(current, 100);
+  const canvas = document.createElement("canvas"); canvas.width = canvas.height = 1080; const ctx = canvas.getContext("2d"), pet = current, s = Object.assign(begin(pet, "meet"), { filmed: true }), sound = tape(), chunks = [];
+  const rec = new MediaRecorder(new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...sound.stream.getAudioTracks()]), { mimeType: kind, videoBitsPerSecond: 8e6 }); let dropped = false, begun = false;
+  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  rec.onstop = () => { film = null; sound.stop(); $("film").textContent = "Save a video"; $("go").disabled = false; show = begin(pet); main("Watch it walk", walk); if (dropped) return; save(URL.createObjectURL(new Blob(chunks, { type: kind.split(";")[0] })), `${slug(pet.recipe.name)}.${kind.includes("mp4") ? "mp4" : "webm"}`); toast("Your video is saved."); };
+  film = {
+    cancel() { dropped = true; rec.stop(); toast("Filming stopped."); },
+    tick(dt, now) {
+      play(s, dt); tune(s.part); if (s.part === "meet" && s.t > 3.2) { enter(s, pet.first ? "first" : "final"); s.cam = null; }
+      paint(ctx, canvas, s, 1.7, { top: 14, bottom: 150, say: 42, brand: true }, dt, now); if (!begun) { rec.start(500); begun = true; }
+      s.total = (s.total ?? 0) + dt; $("film").textContent = `Stop filming (${Math.round(s.total)} s)`; if (s.part === "done" && s.t > 4.4 && rec.state === "recording") rec.stop();
+    },
+  };
+  $("go").disabled = true; show = s; toast("Filming. Keep this page open.");
+};
+
+// A link holds the creature and what it learned after the #, which browsers never send to a server.
+const squeeze = async (stream, bytes) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+async function pack(data) { const z = await squeeze(new CompressionStream("deflate-raw"), new TextEncoder().encode(JSON.stringify(data))); return btoa(String.fromCharCode(...z)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+async function unpack(s) {
+  const bytes = Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)), reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader(), decoder = new TextDecoder(); let out = "";
+  for (let part; !(part = await reader.read()).done;) { out += decoder.decode(part.value, { stream: true }); if (out.length > 60000) { reader.cancel(); throw new Error("too long"); } }
+  return out + decoder.decode();
+}
+// The link is made as soon as the learning is over, because Safari only allows copying right at the click.
+function makeLink() { const pet = current; if (online) pack({ recipe: pet.recipe, habits: pet.best.habits }).then((z) => { if (pet === current) link = `${location.origin}${location.pathname}#pet=${z}`; }, () => {}); }
+if (!online) { $("share").textContent = "Copy the recipe"; }
+$("share").onclick = () => { if (link) copy(link, "Link copied. Can they beat it?"); else if (!online && current) copy(JSON.stringify(current.recipe, null, 2), "Copied. Your friend can paste it into step 2."); else toast("Teach it to walk first."); };
+const brokenLink = () => trouble("This link is broken", ["Part of the link is missing. Ask for it again, or start a new creature."], { fixable: false });
+async function fromLink() {
+  if (!location.hash.startsWith("#pet=")) return false; const found = location.hash.match(/^#pet=([\w-]+)$/) ?? [];
+  try { if (!found[1] || found[1].length > 20000) throw new Error("too long"); if (!open(await unpack(found[1]), { shared: true })) return false; if (rival) $("facts").textContent = `${rival.report.name} walks ${rival.report.meters} metres in ${TRIAL} seconds. Can you make one that beats it?`; return true; } catch { brokenLink(); return false; }
+}
+addEventListener("hashchange", fromLink);
+
+for (const [key, r] of Object.entries(EXAMPLES)) {
+  const b = document.createElement("button"); b.dataset.key = key; b.append(Object.assign(document.createElement("span"), { textContent: { gerald: "🦒", sausage: "🌭", monday: "☕", noodle: "🧣", hop: "🐔" }[key] }), r.name);
+  b.onclick = () => { if (film) return; history.replaceState(null, "", location.pathname + location.search); $("answer").value = ""; open(r, { key }); if (innerWidth <= 820) scrollTo({ top: 0, behavior: "smooth" }); }; $("shelf").append(b);
+}
+const given = $("creature-recipe"); // set when an AI agent saved this page with a creature inside
+if (!(await fromLink())) { const [key, r] = Object.entries(EXAMPLES)[0]; if (!(given && open(given.textContent, { shared: true }))) open(r, { key }); if (location.hash.startsWith("#pet=")) brokenLink(); }
+requestAnimationFrame(tick);
+window.gigglegait = { get show() { return show; }, get pet() { return current; } };

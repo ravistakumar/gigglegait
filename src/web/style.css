@@ -1,0 +1,33 @@
+:root { --ink: #1f1a24; --deep: #173b3a; --paper: #f3fbf4; --sun: #ffd23f; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { font: 16px/1.45 "Avenir Next", "Nunito Sans", "Segoe UI", system-ui, sans-serif; color: var(--paper); background: #4f9d5d; overflow: hidden; }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#panel { position: fixed; left: 0; top: 0; bottom: 0; width: 372px; overflow-y: auto; background: var(--deep); padding: 28px 26px; scrollbar-width: thin; }
+h1 { font-size: 42px; line-height: 1; letter-spacing: -.045em; font-weight: 800; color: var(--sun); }
+header p { margin-top: 12px; font-size: 19px; line-height: 1.32; font-weight: 600; }
+section { margin-top: 26px; } h2 { font-size: 17px; font-weight: 800; margin-bottom: 9px; } h3 { font-size: 15px; }
+textarea { font: inherit; color: var(--ink); width: 100%; border: 0; border-radius: 10px; padding: 10px 12px; background: var(--paper); resize: vertical; }
+textarea::placeholder { color: #5c6f68; } #answer { font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+button { font: inherit; font-weight: 700; color: var(--paper); cursor: pointer; border: 2px solid #5f8a83; background: none; border-radius: 10px; padding: 9px 14px; min-height: 46px; }
+button:hover { border-color: var(--paper); } button:disabled { opacity: .55; cursor: default; }
+.main, #go { background: var(--sun); border-color: var(--sun); color: var(--ink); } .main:hover, #go:hover { background: #ffe07a; border-color: #ffe07a; }
+#copy { width: 100%; margin-top: 8px; }
+.hint { font-size: 14px; color: #c3dbd2; margin-top: 8px; } .hint a { color: var(--sun); font-weight: 700; }
+.row { display: flex; gap: 8px; margin-top: 10px; } .row button { flex: 1; padding: 9px 6px; white-space: nowrap; font-size: 15px; }
+.switch { display: flex; border-radius: 10px; overflow: hidden; margin-bottom: 8px; background: #0f2b2a; } .switch label { flex: 1; text-align: center; cursor: pointer; } .switch input { position: absolute; opacity: 0; }
+.switch span { display: block; padding: 8px; font-size: 14px; font-weight: 700; } .switch input:checked + span { background: var(--paper); color: var(--ink); border-radius: 10px; } .switch input:focus-visible + span { outline: 3px solid var(--sun); outline-offset: -3px; }
+#trouble { margin-top: 10px; border-radius: 10px; padding: 13px 15px; background: #ffe3d3; color: #5e1d0c; font-size: 14px; } #fix { margin-top: 8px; color: inherit; border-color: #b0573a; } #trouble ul { padding-left: 18px; margin-top: 10px; overflow-wrap: anywhere; }
+#controls { position: fixed; left: 372px; right: 0; bottom: 104px; display: flex; gap: 10px; justify-content: center; }
+#go, #race { font-size: 19px; font-weight: 800; border-radius: 999px; padding: 12px 30px; min-height: 56px; border: 3px solid var(--ink); } #go:hover { border-color: var(--ink); }
+#race { background: #ff7d5c; color: var(--ink); } #sound { width: 56px; height: 56px; padding: 13px; border-radius: 50%; border: 3px solid var(--ink); background: var(--paper); color: var(--ink); } #sound svg { display: block; width: 100%; }
+#shelf { position: fixed; left: 372px; right: 0; bottom: 14px; display: flex; gap: 10px; justify-content: safe center; overflow-x: auto; scrollbar-width: none; padding: 3px 14px; }
+#shelf button { flex: none; width: 112px; padding: 5px 6px 8px; font-size: 13px; line-height: 1.15; background: #fffffff0; color: var(--ink); border: 2px solid var(--ink); border-radius: 12px; } #shelf button[aria-current=true] { background: var(--sun); } #shelf span { display: block; font-size: 25px; line-height: 1.35; }
+#toast { position: fixed; left: 50%; top: 18px; transform: translate(-50%, -90px); background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 700; transition: transform .25s; max-width: calc(100vw - 32px); z-index: 5; } #toast.on { transform: translate(-50%, 0); }
+@media (max-width: 820px) {
+  body { overflow: auto; height: auto; } #stage { position: absolute; height: 84svh; } #controls { position: absolute; left: 0; bottom: auto; top: calc(84svh - 160px); } #go, #race { padding: 8px 16px; font-size: 16px; } #controls { gap: 8px; padding: 0 10px; } #shelf { position: absolute; left: 0; bottom: auto; top: calc(84svh - 92px); justify-content: flex-start; } #shelf button { width: 98px; }
+  #panel { position: relative; width: 100%; margin-top: 84svh; padding: 28px 18px 48px; overflow: visible; } textarea, #answer { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }

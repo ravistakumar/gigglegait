@@ -1,0 +1,32 @@
+{
+  "name": "Aunt Noodle",
+  "species": "the northern scarf eel",
+  "ground": "ice",
+  "body": {
+    "length": 0.9,
+    "height": 0.42,
+    "color": "#d6456b",
+    "pattern": "stripes",
+    "pattern_color": "#ffd9a0"
+  },
+  "tail": {
+    "length": 2.8,
+    "joints": 4,
+    "thick": 0.34,
+    "color": "#d6456b"
+  },
+  "head": {
+    "size": 0.62,
+    "color": "#e35d80",
+    "eyes": 2,
+    "ears": "none",
+    "mouth": "smile",
+    "hat": "🧶"
+  },
+  "narrator": {
+    "meet": "The northern scarf eel was knitted, not born. It has no legs and no complaints.",
+    "first_try": "Its first move is bold, and entirely sideways.",
+    "learning": "On ice, with no feet, hope is a kind of friction.",
+    "walks": "She has found a way. The ice will be talking about it for years."
+  }
+}

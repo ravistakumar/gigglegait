@@ -1,0 +1,15 @@
+{
+  "name": "gigglegait",
+  "version": "0.1.0",
+  "description": "Describe a creature to any AI and watch it teach itself to walk.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Ravi Subedi",
+  "bin": { "gigglegait": "bin/gigglegait.mjs" },
+  "engines": { "node": ">=20" },
+  "files": ["bin", "src", "examples", "skills", "gigglegait.html"],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/walk.test.mjs test/recipe.test.mjs test/tools.test.mjs"
+  }
+}

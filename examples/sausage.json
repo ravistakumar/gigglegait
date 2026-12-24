@@ -1,0 +1,46 @@
+{
+  "name": "Princess",
+  "species": "the royal sausage dog",
+  "ground": "grass",
+  "body": {
+    "length": 3,
+    "height": 0.62,
+    "color": "#b5562f"
+  },
+  "legs": [
+    {
+      "at": 0.04,
+      "length": 0.42,
+      "joints": 1,
+      "thick": 0.2,
+      "feet": "paws",
+      "feet_color": "#7a3418"
+    },
+    {
+      "at": 0.96,
+      "length": 0.42,
+      "joints": 1,
+      "thick": 0.2,
+      "feet": "paws",
+      "feet_color": "#7a3418"
+    }
+  ],
+  "tail": {
+    "length": 0.7,
+    "joints": 2,
+    "thick": 0.12
+  },
+  "head": {
+    "size": 0.75,
+    "ears": "long",
+    "eyes": 2,
+    "mouth": "smile",
+    "hat": "👑"
+  },
+  "narrator": {
+    "meet": "The royal sausage dog. Its front half has not met its back half in years.",
+    "first_try": "The front legs leave. Nobody has told the back legs.",
+    "learning": "A message sent from the head at breakfast reaches the tail by lunch.",
+    "walks": "At last, both ends agree on a direction. Historians will call it a miracle."
+  }
+}
