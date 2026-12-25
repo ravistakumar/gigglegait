@@ -2,6 +2,8 @@
 
 **Describe a creature to any AI and watch it teach itself to walk.**
 
+**[Open gigglegait](https://ravistakumar.github.io/gigglegait/)** on your phone or computer. Nothing to install, no account.
+
 ![Gerald the giraffe falls over, practises in a crowd of copies of himself, and trots 58.5 metres](docs/demo.gif)
 
 Your brother who is always late. Your cat. Monday. Your AI designs the body and writes the narrator's lines. gigglegait builds it with real physics and lets it practise 1,600 times. Nobody animates the walk: the early tries end in a heap, and it works out the rest by itself.
@@ -10,11 +12,11 @@ At the end you get a short nature documentary, a distance and a name for the wal
 
 ## Make one
 
-1. Open [`gigglegait.html`](gigglegait.html) here on GitHub, press the download button at the top right of the file, and open the saved file in your browser. It is the whole app, and it works offline. This is easiest on a computer.
+1. [Open gigglegait](https://ravistakumar.github.io/gigglegait/). This is easiest on a computer.
 2. Say who it is and press **Copy it for my AI**. Paste that into ChatGPT, Claude, Gemini or any other chatbot.
 3. Paste the answer back and press **Teach it to walk**.
 
-gigglegait itself sends nothing anywhere: the only thing that sees your idea is the chatbot you paste it into.
+The whole app is one file, so you can also keep it: open [`gigglegait.html`](gigglegait.html) here on GitHub, press the download button, and open the saved file on your computer. It works offline. gigglegait itself sends nothing anywhere: the only thing that sees your idea is the chatbot you paste it into.
 
 ![Monday, a round grey creature with one eye and a cup of coffee, out for a walk](docs/page.png)
 
