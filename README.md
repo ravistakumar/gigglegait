@@ -4,7 +4,9 @@
 
 **[Open gigglegait](https://ravistakumar.github.io/gigglegait/)** on your phone or computer. Nothing to install, no account.
 
-![Gerald the giraffe falls over, practises in a crowd of copies of himself, and trots 58.5 metres](docs/demo.gif)
+[![Someone types an idea into gigglegait, copies it for their AI, and the AI writes a small recipe. They paste the recipe back, and a round grey creature called Monday falls over, practises, and learns to walk.](docs/film.gif)](docs/film.mp4)
+
+<sub>34 seconds, no sound. [Sharper video](docs/film.mp4). The page is real. The chat is a mock-up, and its answer is [one of the examples](examples/monday.json).</sub>
 
 Your brother who is always late. Your cat. Monday. Your AI designs the body and writes the narrator's lines. gigglegait builds it with real physics and lets it practise 1,600 times. Nobody animates the walk: the early tries end in a heap, and it works out the rest by itself.
 
@@ -12,13 +14,24 @@ At the end you get a short nature documentary, a distance and a name for the wal
 
 ## Make one
 
-1. [Open gigglegait](https://ravistakumar.github.io/gigglegait/). This is easiest on a computer.
-2. Say who it is and press **Copy it for my AI**. Paste that into ChatGPT, Claude, Gemini or any other chatbot.
-3. Paste the answer back and press **Teach it to walk**.
+1. [Open gigglegait](https://ravistakumar.github.io/gigglegait/).
+2. Say who it is and press **Copy it for my AI**. Paste that into ChatGPT, Claude, Gemini or any other chatbot. The answer looks like code. That is right: copy all of it.
+3. Paste the answer back and press the yellow **Teach … to walk** button.
 
 The whole app is one file, so you can also keep it: open [`gigglegait.html`](gigglegait.html) here on GitHub, press the download button, and open the saved file on your computer. It works offline. gigglegait itself sends nothing anywhere: the only thing that sees your idea is the chatbot you paste it into.
 
-![Monday, a round grey creature with one eye and a cup of coffee, out for a walk](docs/page.png)
+![Gerald the giraffe falls over, practises in a crowd of copies of himself, and trots 58.5 metres](docs/demo.gif)
+
+## How it works
+
+```mermaid
+flowchart TD
+    A[Your idea] --> B[Your AI writes<br/>a small recipe]
+    B --> C[gigglegait<br/>builds a body that can move]
+    C -->|good| D[Watch it learn to walk]
+    C -->|a problem| E[A message to paste<br/>back to your AI]
+    E --> B
+```
 
 ## Let your AI agent do all of it
 
@@ -48,6 +61,9 @@ It exits with 0 when the creature can walk and 1 when the recipe needs changes, 
 
 ## What a recipe looks like
 
+<details>
+<summary>See a complete example</summary>
+
 This is all the AI has to write:
 
 ```json
@@ -69,6 +85,8 @@ This is all the AI has to write:
 ```
 
 Legs can have up to three joints. Creatures can also have arms that hold things, a neck, a tail, a hat and a passenger, and they can live on grass, sand, ice or the moon. The full format is in the [guide the AI reads](skills/gigglegait/SKILL.md), and there are five creatures to start from in [`examples`](examples).
+
+</details>
 
 ## Good to know
 
