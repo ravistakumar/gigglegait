@@ -102,6 +102,18 @@ function head(ctx, v, c, line, now, mood) {
   ctx.restore();
 }
 
+// Three round handles that say: pull here. Returns where they are, in pixels.
+export function handles(ctx, v, c, held, now) {
+  const d = v.dpr, t = c.torso, tail = c.limbs.find((l) => l.role === "tail")?.bones.at(-1), at = { head: [v.sx(c.head.x), v.sy(c.head.y) - (c.recipe.head.size / 2) * v.scale * 0.1], body: [v.sx(t.x), v.sy(t.y) - t.r * v.scale] };
+  if (tail) at.tail = [v.sx(tail.x + tail.c * tail.h), v.sy(tail.y + tail.s * tail.h)];
+  for (const [k, [x, y]] of Object.entries(at)) { // the face stays free: its handle sits beside the head
+    const px = k === "head" ? x + ((c.recipe.head.size / 2) * v.scale * (["beak", "trunk"].includes(c.recipe.head.mouth) ? 2 : 1.1) + 17 * d) : x, r = (held === k ? 17 : (v.scale < 60 * d ? 10.5 : 13) + 1.5 * Math.sin(now / 260)) * d; at[k] = [px, y];
+    ctx.beginPath(); ctx.arc(px, y, r, 0, TAU); ctx.fillStyle = held === k ? "#ffd23f" : "#fffef8"; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.5 * d; ctx.stroke();
+    ctx.lineWidth = 2 * d; ctx.lineCap = ctx.lineJoin = "round"; for (const turn of [0, 1, 2, 3]) { ctx.save(); ctx.translate(px, y); ctx.rotate((turn * Math.PI) / 2); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(r * 0.62, 0); ctx.moveTo(r * 0.4, -r * 0.2); ctx.lineTo(r * 0.62, 0); ctx.lineTo(r * 0.4, r * 0.2); ctx.stroke(); ctx.restore(); }
+  }
+  return at;
+}
+
 // Words over the picture, broken into lines that fit.
 export function lines(ctx, text, max) { const out = [""]; for (const w of text.split(" ")) { const t = `${out.at(-1)} ${w}`.trim(); if (ctx.measureText(t).width > max && out.at(-1)) out.push(w); else out[out.length - 1] = t; } return out; }
 // The same number of lines, but of about the same length, so no word is left alone at the end.

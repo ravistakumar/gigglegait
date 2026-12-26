@@ -18,6 +18,8 @@ At the end you get a short nature documentary, a distance and a name for the wal
 2. Say who it is and tap **ChatGPT**, **Claude** or **Gemini**. Your request is copied and the chat opens: paste it there and send it. Any other chatbot works too. The answer looks like code. That is right: copy all of it.
 3. Come back, press **Paste the answer**, then press the yellow **Teach … to walk** button.
 
+No chatbot at hand? Pull the head, body or tail of any creature on the page, tap it for a new hat, coat or legs, or press **Surprise me**. After it has walked, press **Change it** and race the new body against the old one.
+
 The whole app is one file, so you can also keep it: open [`gigglegait.html`](gigglegait.html) here on GitHub, press the download button, and open the saved file on your computer. It works offline. gigglegait itself sends nothing anywhere: the only thing that sees your idea is the chatbot you paste it into.
 
 ![Gerald the giraffe falls over, practises in a crowd of copies of himself, and trots 58.5 metres](docs/demo.gif)

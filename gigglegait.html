@@ -32,15 +32,18 @@ button:hover { border-color: var(--paper); } button:disabled { opacity: .55; cur
 .switch span { display: block; padding: 8px; font-size: 14px; font-weight: 700; } .switch input:checked + span { background: var(--paper); color: var(--ink); border-radius: 10px; } .switch input:focus-visible + span { outline: 3px solid var(--sun); outline-offset: -3px; }
 #trouble { margin-top: 10px; border-radius: 10px; padding: 13px 15px; background: #ffe3d3; color: #5e1d0c; font-size: 14px; } #fix { margin-top: 8px; color: inherit; border-color: #b0573a; } #trouble ul { padding-left: 18px; margin-top: 10px; overflow-wrap: anywhere; }
 #controls { position: fixed; left: 372px; right: 0; bottom: 104px; display: flex; gap: 10px; justify-content: center; }
-#go, #race { font-size: 19px; font-weight: 800; border-radius: 999px; padding: 12px 30px; min-height: 56px; border: 3px solid var(--ink); } #go:hover { border-color: var(--ink); }
-#race { background: #ff7d5c; color: var(--ink); } #sound { width: 56px; height: 56px; padding: 13px; border-radius: 50%; border: 3px solid var(--ink); background: var(--paper); color: var(--ink); } #sound svg { display: block; width: 100%; }
+#go, #race, #shape { font-size: 19px; font-weight: 800; border-radius: 999px; padding: 12px 30px; min-height: 56px; border: 3px solid var(--ink); } #go:hover { border-color: var(--ink); }
+#shape { background: var(--sun); color: var(--ink); } #controls:has(#shape:not([hidden])) #go { background: var(--paper); } #race { background: #ff7d5c; color: var(--ink); } #sound { width: 56px; height: 56px; padding: 13px; border-radius: 50%; border: 3px solid var(--ink); background: var(--paper); color: var(--ink); } #sound svg { display: block; width: 100%; }
 #shelf { position: fixed; left: 372px; right: 0; bottom: 14px; display: flex; gap: 10px; justify-content: safe center; overflow-x: auto; scrollbar-width: none; padding: 3px 14px; }
 #shelf button { flex: none; width: 112px; padding: 5px 6px 8px; font-size: 13px; line-height: 1.15; background: #fffffff0; color: var(--ink); border: 2px solid var(--ink); border-radius: 12px; } #shelf button[aria-current=true] { background: var(--sun); } #shelf span { display: block; font-size: 25px; line-height: 1.35; }
 #toast { position: fixed; left: 50%; top: 18px; transform: translate(-50%, -90px); background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 700; transition: transform .25s; max-width: calc(100vw - 32px); z-index: 5; } #toast.on { transform: translate(-50%, 0); }
 @media (max-width: 820px) {
-  body { overflow: auto; height: auto; } #stage { position: absolute; height: 84svh; } #controls { position: absolute; left: 0; bottom: auto; top: calc(84svh - 160px); } #go, #race { padding: 8px 16px; font-size: 16px; } #controls { gap: 8px; padding: 0 10px; } #shelf { position: absolute; left: 0; bottom: auto; top: calc(84svh - 92px); justify-content: flex-start; } #shelf button { width: 98px; }
-  #panel { position: relative; width: 100%; margin-top: 84svh; padding: 28px 18px 48px; overflow: visible; } textarea, #answer { font-size: 16px; }
+  body { overflow: auto; height: auto; } #stage { position: absolute; height: var(--tall); } #controls { position: absolute; left: 0; bottom: auto; top: calc(var(--tall) - 160px); } #go, #race, #shape { padding: 8px 16px; font-size: 16px; } #controls { gap: 8px; padding: 0 10px; } #shelf { position: absolute; left: 0; bottom: auto; top: calc(var(--tall) - 92px); justify-content: flex-start; } #shelf button { width: 98px; }
+  #panel { position: relative; width: 100%; margin-top: var(--tall); padding: 28px 18px 48px; overflow: visible; } textarea, #answer { font-size: 16px; }
 }
+#go, #race, #shape { white-space: nowrap; } #sound { flex: none; }
+@media (max-width: 820px) { #go, #race, #shape { font-size: 16px; padding: 8px 14px; } }
+@media (max-width: 380px) { #controls:has(#shape:not([hidden])) { gap: 5px; padding: 0 6px; } #controls:has(#shape:not([hidden])) button:not(#sound) { font-size: 13px; padding: 8px 9px; } }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
 
 /* the trip to a chatbot and back */
@@ -61,21 +64,29 @@ button:hover { border-color: var(--paper); } button:disabled { opacity: .55; cur
 @media (prefers-reduced-motion: reduce) { .away #paste { animation: none; outline: 3px solid currentColor; outline-offset: 3px; } }
 #what { display: none; } @media (max-width: 820px) { #what { display: block; font-size: 14px; font-weight: 600; margin: 0 0 8px; text-align: center; } .friend #what { display: none; } }
 @media (max-width: 820px) { #what { position: absolute; top: 10px; left: 0; right: 0; z-index: 1; color: #1d1a22; pointer-events: none; } } .running #what, .filming #what { display: none; }
+@media (max-width: 820px) { .moon #what { color: #fff; } #controls:has(#race:not([hidden])):has(#shape:not([hidden])) { gap: 6px; padding: 0 6px; } #controls:has(#race:not([hidden])):has(#shape:not([hidden])) button:not(#sound, #tell) { font-size: 14px; padding: 8px 11px; } }
+#tell { display: none; flex: none; width: 56px; height: 56px; padding: 13px; border-radius: 50%; border: 3px solid var(--ink); background: var(--sun); color: var(--ink); } #tell svg { display: block; width: 100%; }
+@media (max-width: 820px) { .won:not(.running) #tell { display: block; } .won:not(.running) #sound { display: none; } }
+@media (max-width: 380px) { #controls:has(#race:not([hidden])):has(#shape:not([hidden])) button:not(#sound, #tell) { font-size: 13px; padding: 8px 8px; } #controls:has(#shape:not([hidden])) #tell { width: 48px; padding: 9px; } }
+#shelf span.far { font-size: 17px; line-height: 2; font-weight: 800; }
+:root { --tall: 84svh; } @media (max-width: 820px) and (max-height: 640px) { :root { --tall: 98svh; } } /* small phones: more room for the creature */
 </style>
 </head>
 <body>
 <canvas id="stage" role="img" aria-label="A creature"></canvas>
 <div id="controls">
   <button id="race" hidden></button>
+  <button id="shape" hidden>Change it</button>
+  <button id="tell" aria-label="Challenge a friend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button>
   <button id="go"></button>
   <button id="sound" aria-label="Turn the sound off"></button>
 </div>
 <nav id="shelf" aria-label="Example creatures"></nav>
-<p id="what">Ask any AI for a creature that learns to walk.</p>
+<p id="what">Pull it, dress it, or ask any AI for your own.</p>
 <aside id="panel">
   <header>
     <h1>gigglegait</h1>
-    <p>Describe a creature to any AI and watch it teach itself to walk.</p>
+    <p>Pull a creature into shape, or describe one to any AI, and watch it teach itself to walk.</p>
   </header>
   <section>
     <h2>1. Who is it?</h2>
@@ -120,11 +131,25 @@ const FEET = ["none", "shoes", "hooves", "paws", "flippers"];
 const GROUNDS = ["grass", "sand", "ice", "moon"];
 const MOMENTS = ["meet", "first_try", "learning", "walks"];
 
+// Every whole { ... } in the text, newest first: a copied chat starts with the request, and the example in it is not the answer.
+// Small ones are left out, because an AI may quote a piece of its recipe afterwards. An object that never ends means the answer was cut off.
+function objects(text) {
+  const all = []; let start = -1, depth = 0, quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c === "\\") i++; else if (c === '"') quoted = false; continue; }
+    if (depth && c === '"') quoted = true;
+    else if (c === "{") { if (depth || /^\{\s*["\u201c\u201d]/.test(text.slice(i, i + 80))) { if (!depth++) start = i; } }
+    else if (c === "}" && depth && !--depth) all.push(text.slice(start, i + 1));
+  }
+  const keys = (t) => { try { return Object.keys(JSON.parse(t)); } catch { return []; } }, most = all.reduce((a, t) => (t.length > a.length ? t : a), ""), like = keys(most);
+  return { whole: all.filter((t) => t.length > most.length * 0.3 || keys(t).filter((k) => like.includes(k)).length > 2).reverse(), cut: depth > 0 && all.length > 0 && text.length - start > 40 };
+}
 function readJson(input) {
   if (input && typeof input === "object") return input;
   const text = String(input ?? "");
   if (text.length > 200000) throw new RecipeError(["That is far too long to be a creature."]);
-  const tries = [text, ...[...text.matchAll(/```[a-z]*\s*([\s\S]*?)```/gi)].map((m) => m[1]), text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)];
+  const { whole, cut } = objects(text), tries = [text, ...(cut ? [] : [...whole, ...[...text.matchAll(/```[a-z]*\s*([\s\S]*?)```/gi)].map((m) => m[1]).reverse(), text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)])];
   for (const t of tries) for (const fix of [(x) => x, (x) => x.replace(/[\u201c\u201d]/g, '"').replace(/,(\s*[}\]])/g, "$1")]) {
     try { const v = JSON.parse(fix(t.trim())); if (v && typeof v === "object") return v; } catch { /* try the next one */ }
   }
@@ -457,8 +482,80 @@ ${FORMAT} Send the whole recipe.`;
 
 return { GUIDE, EXAMPLE, chatPrompt, changePrompt, fixPrompt };
 })();
-// src/web/scene.js
+// src/core/shape.js
 const m7 = await (async () => {
+// Changing a creature by hand, and making up a new one, without any AI.
+const { parseRecipe } = m1;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), copy = (r) => JSON.parse(JSON.stringify(r)), D = Math.PI / 180;
+const HATS = ["🎩", "👑", "🎀", "🍄", "🌵", "🥐", "🧢", "🌻", "🍕", ""];
+const COATS = [["#f2b632", "#a65a1c", "spots"], ["#ff7d5c", "#ffd9c2", "stripes"], ["#7cc6e8", "#2b5f8a", "spots"], ["#b48be0", "#f6e27f", "stripes"], ["#8fd06a", "#2f6b3a", "spots"], ["#f59ac0", "#ffffff", "plain"], ["#f7f3e8", "#23202a", "stripes"]];
+
+// Where the neck begins and the tail ends, in metres from the middle of the body.
+const front = (r) => [(r.body.length / 2) * 0.86, r.body.height * 0.25], back = (r) => [-(r.body.length / 2) * 0.86, r.body.height * 0.08];
+
+// Pulls the head to a place. A short pull gives no neck at all.
+function pullHead(recipe, [x, y]) {
+  const r = copy(recipe), f = front(r), dx = x - f[0], dy = y - f[1], far = Math.hypot(dx, dy) - r.head.size * 0.4;
+  if (far < 0.2) { r.neck = null; return parseRecipe(r); }
+  r.neck = { joints: 2, thick: 0.2, color: r.body.color, ...r.neck, length: clamp(far, 0.2, 2.5), angle: clamp(Math.atan2(dy, dx) / D, 0, 110) }; return parseRecipe(r);
+}
+function pullTail(recipe, [x, y]) {
+  const r = copy(recipe), b = back(r); r.tail = { joints: 2, thick: 0.12, color: r.body.color, ...r.tail, length: clamp(Math.hypot(x - b[0], y - b[1]), 0.15, 3) }; return parseRecipe(r);
+}
+// Lifting the body makes every leg longer. Pulling it sideways makes it longer.
+function pullBody(recipe, up, out) {
+  const r = copy(recipe), tall = Math.max(0, ...r.legs.map((l) => l.length)), k = tall ? clamp(tall + up, 0.2, 2.5) / tall : 1;
+  for (const l of r.legs) l.length = clamp(l.length * k, 0.15, 2.5); r.body.length = clamp(r.body.length + out, 0.4, 4); return parseRecipe(r);
+}
+const next = (list, at) => list[(at + 1) % list.length];
+function nextHat(recipe) { const r = copy(recipe); r.head.hat = next(HATS, HATS.indexOf(r.head.hat)); return parseRecipe(r); }
+function nextCoat(recipe) {
+  const r = copy(recipe), old = r.body.color, [color, pattern_color, pattern] = next(COATS, COATS.findIndex((c) => c[0] === old && c[2] === r.body.pattern));
+  for (const part of [r.head, r.neck, r.tail, ...r.legs, ...r.arms]) if (part?.color === old) part.color = color; Object.assign(r.body, { color, pattern_color, pattern }); return parseRecipe(r);
+}
+// One pair of legs, then two, three, four, and back to one.
+function moreLegs(recipe) {
+  const r = copy(recipe), n = (r.legs.length % 4) + 1, like = r.legs[0] ?? { length: 0.8, joints: 2, thick: 0.16, pair: true, feet: "shoes", color: r.body.color };
+  r.legs = Array.from({ length: n }, (_, i) => ({ ...(r.legs[i] ?? like), pair: true, at: n === 1 ? 0.5 : 0.08 + (0.84 * i) / (n - 1) })); return parseRecipe(r);
+}
+
+const NAMES = ["Brenda", "Sir Wobble", "Pudding", "Kevin", "Doris", "Captain Knees", "Biscuit", "Olga", "Tiny Steve", "Mildred", "Professor Leg", "Waffles", "Gus", "Lady Plod", "Turnip", "Boris"];
+const KINDS = ["the long-legged sofa", "the garden-variety wobbler", "the lesser spotted trouble", "the great northern noodle", "the common hallway strider", "the pocket mammoth", "the two-minute egg beast", "the short-sighted stomper", "the Tuesday goat", "the very late pigeon"];
+const SAYS = [
+  ["It arrived in a box marked 'do not open'.", "It has a plan. The plan is falling over.", "It is taking notes. The notes are mostly crossed out.", "Look at that. The neighbours have come out to watch."],
+  ["It has never needed to go anywhere. Until now.", "One foot. Then the other foot. Then the floor.", "It asked a chair for advice. The chair stood still.", "It walks like nobody else, and nobody else would want to."],
+  ["Scientists have one question. The question is why.", "That was not walking. That was an argument with the ground.", "Slowly, the ground begins to lose.", "Science has no name for this. It has already left."],
+];
+// Makes up a creature from a number. The same number always gives the same one.
+function surprise(seed) {
+  let x = (Math.abs(Math.round(seed)) * 7919 + 17) % 2147483647 || 1; const u = () => (x = (x * 48271) % 2147483647) / 2147483647; for (let i = 0; i < 4; i++) u();
+  const pick = (l) => l[Math.floor(u() * l.length)], size = (a, b) => a + (b - a) * u(), [color, pattern_color, pattern] = pick(COATS), n = pick([1, 2, 2, 2, 3, 4]), long = size(0.5, 1.7), feet = pick(["shoes", "hooves", "paws", "flippers"]), feet_color = pick(["#2b2b33", "#d94f3d", "#3a6ea5"]), says = pick(SAYS);
+  return parseRecipe({
+    name: pick(NAMES), species: pick(KINDS), ground: pick(["grass", "grass", "sand", "moon"]), body: { length: size(0.9, 2.4), height: size(0.45, 0.95), color, pattern, pattern_color },
+    legs: Array.from({ length: n }, (_, i) => ({ at: n === 1 ? 0.5 : 0.08 + (0.84 * i) / (n - 1), length: long, joints: 2, thick: size(0.12, 0.24), feet, feet_color })),
+    neck: u() < 0.6 ? { length: size(0.4, 1.7), joints: 2, thick: size(0.16, 0.3), angle: size(40, 90) } : null, tail: u() < 0.7 ? { length: size(0.4, 1.4), joints: 2, thick: size(0.08, 0.2) } : null,
+    head: { size: size(0.5, 0.9), ears: pick(["none", "round", "pointy", "long"]), eyes: pick([1, 2, 2, 2, 3]), mouth: pick(["smile", "beak", "teeth", "trunk"]), hat: pick(HATS) },
+    narrator: { meet: says[0], first_try: says[1], learning: says[2], walks: says[3] },
+  });
+}
+// What a proud owner would say about the part that was just changed.
+const m = (v) => `${v.toFixed(1)} m`, HAT_SAYS = { "🎩": "Now it has a job interview.", "👑": "It would like to be called Your Majesty.", "🎀": "Very smart. Very smart indeed.", "🍄": "Nobody told it that this is a mushroom.", "🌵": "Do not hug it.", "🥐": "Breakfast has never been this tall.", "🧢": "It is on holiday now.", "🌻": "Bees have started to follow it.", "🍕": "It is saving that for later.", "": "No hat. It feels the wind." };
+const COAT_SAYS = ["It got dressed in the dark.", "That colour was on sale.", "It has never looked faster.", "The neighbours will talk."];
+function remark(r, part = "") {
+  const tall = Math.max(0, ...r.legs.map((l) => l.length)), neck = r.neck?.length ?? 0, tail = r.tail?.length ?? 0, long = r.body.length;
+  if (part === "hat") return HAT_SAYS[r.head.hat] ?? "What a hat.";
+  if (part === "coat") return COAT_SAYS[Math.max(0, COATS.findIndex((c) => c[0] === r.body.color)) % COAT_SAYS.length];
+  if (part === "legs") return ["Two legs. The classic.", "Four legs. One for each corner.", "Six legs. Shoes are getting expensive.", "Eight legs. That is a lot of shoes."][r.legs.length - 1] ?? "No legs. Bold.";
+  if (part === "head") return neck > 1.9 ? `A neck of ${m(neck)}. It can see tomorrow.` : neck > 0.9 ? `A neck of ${m(neck)}. Scarves are now a problem.` : neck ? "A short neck. Fewer things can go wrong." : "No neck at all. It turns around to look around.";
+  if (part === "tail") return tail > 2 ? `A tail of ${m(tail)}. The tail arrives later.` : tail > 1 ? `A tail of ${m(tail)}. Vases are not safe.` : "A small tail, for small opinions.";
+  if (part === "body") return long > 2.8 ? `${m(long)} long. It needs two parking spaces.` : tall > 1.9 ? `Legs of ${m(tall)}. It has never met its own feet.` : tall && tall < 0.4 ? "Very short legs. The ground is right there." : long < 0.7 ? "Compact. It fits in a lift." : tall > 1.2 ? `Legs of ${m(tall)}. Stairs hold no fear.` : `${m(long)} long, on ${m(tall)} legs. Very sensible. This will not help.`;
+  return "Lovely. Now teach it to walk.";
+}
+
+return { HATS, COATS, pullHead, pullTail, pullBody, nextHat, nextCoat, moreLegs, surprise, remark };
+})();
+// src/web/scene.js
+const m8 = await (async () => {
 // Draws the landscape and the creatures. World metres go up, screen pixels go down.
 const INK = "#1f1a24", TAU = Math.PI * 2;
 const LAND = {
@@ -563,6 +660,18 @@ function head(ctx, v, c, line, now, mood) {
   ctx.restore();
 }
 
+// Three round handles that say: pull here. Returns where they are, in pixels.
+function handles(ctx, v, c, held, now) {
+  const d = v.dpr, t = c.torso, tail = c.limbs.find((l) => l.role === "tail")?.bones.at(-1), at = { head: [v.sx(c.head.x), v.sy(c.head.y) - (c.recipe.head.size / 2) * v.scale * 0.1], body: [v.sx(t.x), v.sy(t.y) - t.r * v.scale] };
+  if (tail) at.tail = [v.sx(tail.x + tail.c * tail.h), v.sy(tail.y + tail.s * tail.h)];
+  for (const [k, [x, y]] of Object.entries(at)) { // the face stays free: its handle sits beside the head
+    const px = k === "head" ? x + ((c.recipe.head.size / 2) * v.scale * (["beak", "trunk"].includes(c.recipe.head.mouth) ? 2 : 1.1) + 17 * d) : x, r = (held === k ? 17 : (v.scale < 60 * d ? 10.5 : 13) + 1.5 * Math.sin(now / 260)) * d; at[k] = [px, y];
+    ctx.beginPath(); ctx.arc(px, y, r, 0, TAU); ctx.fillStyle = held === k ? "#ffd23f" : "#fffef8"; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.5 * d; ctx.stroke();
+    ctx.lineWidth = 2 * d; ctx.lineCap = ctx.lineJoin = "round"; for (const turn of [0, 1, 2, 3]) { ctx.save(); ctx.translate(px, y); ctx.rotate((turn * Math.PI) / 2); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(r * 0.62, 0); ctx.moveTo(r * 0.4, -r * 0.2); ctx.lineTo(r * 0.62, 0); ctx.lineTo(r * 0.4, r * 0.2); ctx.stroke(); ctx.restore(); }
+  }
+  return at;
+}
+
 // Words over the picture, broken into lines that fit.
 function lines(ctx, text, max) { const out = [""]; for (const w of text.split(" ")) { const t = `${out.at(-1)} ${w}`.trim(); if (ctx.measureText(t).width > max && out.at(-1)) out.push(w); else out[out.length - 1] = t; } return out; }
 // The same number of lines, but of about the same length, so no word is left alone at the end.
@@ -583,10 +692,10 @@ function board(ctx, v, big, small) {
 }
 function brand(ctx, v, text) { const d = v.dpr; ctx.font = `800 ${17 * d}px ${FONT}`; ctx.textAlign = "right"; ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round"; ctx.strokeStyle = "#101418d9"; ctx.lineWidth = 4 * d; ctx.strokeText(text, v.w - 20 * d, v.top + 32 * d); ctx.fillStyle = "#fff"; ctx.fillText(text, v.w - 20 * d, v.top + 32 * d); }
 
-return { LAND, landscape, FONT, creature, lines, even, skyline, subtitle, board, brand };
+return { LAND, landscape, FONT, creature, handles, lines, even, skyline, subtitle, board, brand };
 })();
 // src/web/sound.js
-const m8 = await (async () => {
+const m9 = await (async () => {
 // Every sound is made here from plain waves. There are no audio files.
 let ctx = null, out = null, end = null, noise = null, muted = false;
 const isMuted = () => muted;
@@ -628,15 +737,19 @@ function tune(part) {
   if (!ctx || !TUNES[part]) { due = 0; return; } const t = ctx.currentTime; if (!due || due < t - 0.5) { due = t + 0.05; beat = 0; }
   while (due < t + 0.12) { const l = TUNES[part], n = l[beat % l.length], wait = due - t; if (n >= 0) { tone(NOTE(n), 0.13, 0.32, { type: "triangle", wait }); tone(NOTE(n) * 2, 0.04, 0.16, { wait }); } if (part !== "first" && part !== "meet" && beat % 4 === 0) tone(NOTE(beat % 8 ? 3 : 0) / 2, 0.2, 0.4, { type: "triangle", wait }); beat++; due += part === "final" ? 0.17 : 0.21; }
 }
+// A rubber band: the longer it gets, the higher it sings.
+function boing(v) { if (ctx) tone(180 + 260 * v, 0.14, 0.12, { type: "triangle", to: 200 + 300 * v }); }
+function pop(n = 0) { if (ctx) { tone(420 + 60 * (n % 5), 0.25, 0.14, { to: 840 + 90 * (n % 5) }); hiss(0.06, 0.04, 3000); } }
 function cheer(good) { if (!ctx) return; (good ? [0, 2, 3, 5, 7] : [4, 3, 1, 0]).forEach((n, i) => tone(NOTE(n) * 2, 0.3, good ? 1.6 : 0.6, { type: "triangle", wait: i * (good ? 0.09 : 0.22) })); }
 
-return { isMuted, mute, wake, tape, listen, tune, cheer };
+return { isMuted, mute, wake, tape, listen, tune, boing, pop, cheer };
 })();
 // src/web/trip.js
-const m9 = await (async () => {
+const m10 = await (async () => {
 // The trip to a chatbot and back: one tap out, one tap home, and nothing lost on the way.
 // Everything is kept in this browser only. Private windows and blocked storage just forget.
 const $ = (id) => document.getElementById(id);
+const bare = (t) => String(t).replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, "");
 const flat = (t) => String(t).replace(/\s+/g, " ").trim();
 function shelfOf(app) {
   const name = `${app}:mine`, get = (k, or) => { try { return JSON.parse(localStorage.getItem(k)) ?? or; } catch { return or; } }, set = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* the visitor's browser keeps nothing */ } };
@@ -645,10 +758,13 @@ function shelfOf(app) {
     list, keep(r) { const s = JSON.stringify(r); set(name, [r, ...list().filter((o) => JSON.stringify(o) !== s)].slice(0, 12)); },
     clear() { for (const k of ["mine", "wish", "away", "sent"]) set(`${app}:${k}`, null); },
     get wish() { const w = get(`${app}:wish`, ""); return typeof w === "string" ? w.slice(0, 600) : ""; }, set wish(v) { set(`${app}:wish`, v || null); },
-    // How the last request starts and how long it is, so that it is never mistaken for the answer, even after a refresh.
-    // A copy of the whole chat starts the same way but is longer, and that one may hold the answer.
-    set sent(t) { set(`${app}:sent`, { start: flat(t).slice(0, 60), size: flat(t).length }); },
-    isSent(t) { const s = get(`${app}:sent`, null), f = flat(t); return !!s?.start && typeof s.start === "string" && f.startsWith(s.start) && f.length < s.size + 40; },
+    // How the last request starts, how long it is and how the example in it ends, so that it is never mistaken for the answer, even after a refresh.
+    set sent(t) { const b = bare(t); set(`${app}:sent`, { start: flat(t).slice(0, 60), size: flat(t).length, end: b.slice(0, b.lastIndexOf("}") + 1).slice(-80) }); },
+    // The request alone, or a copy of a chat in which no recipe comes after the request.
+    isSent(t) {
+      const s = get(`${app}:sent`, null), f = flat(t), b = bare(t); if (!s || typeof s.start !== "string" || typeof s.end !== "string" || !s.start || !f.includes(s.start)) return false; if (f.length < s.size + 40) return true;
+      const at = b.lastIndexOf(s.end); return !!s.end && at >= 0 && at === b.indexOf(s.end) && !b.slice(at + s.end.length).includes('{"');
+    },
     // A trip is forgotten after an hour, so an old one never greets a new visit.
     get away() { return Date.now() - Number(get(`${app}:away`, 0)) < 36e5; }, set away(on) { set(`${app}:away`, on ? Date.now() : null); },
   };
@@ -668,7 +784,7 @@ function chatTrip({ shelf, request, answer, say }) {
   // While the bar is up on a phone, messages go inside it, so that nothing covers the page.
   const line = bar.querySelector("p"), usual = line.innerHTML, tell = (message) => { if (bar.hidden || innerWidth > 820) { say(message); return; } line.textContent = message; clearTimeout(later); later = setTimeout(() => { line.innerHTML = usual; }, 6000); };
   const tidy = () => { $("forget").hidden = !shelf.wish && !shelf.list().length; }; const list = $("trouble").querySelector(":scope > ul"); if (list) $("fix").before(list);
-  const own = (text) => shelf.isSent(text) && (tell("That's your request, not the answer. Send it to your AI, then copy what it says."), true);
+  const own = (text) => shelf.isSent(text) && (tell("That's only your request. Send it to your AI, then copy what it says."), true);
   const leave = async (text) => {
     const ok = await copyNow(text); if (!ok) { say("Your browser didn't allow copying."); return; }
     wait(true); shelf.sent = text; ask.textContent = "Copied! Paste it into the chat and send it."; ask.classList.add("told");
@@ -704,7 +820,7 @@ async function send({ title, url, text, copied, say }) {
 return { shelfOf, copyNow, chatTrip, send };
 })();
 // src/web/examples.js
-const m10 = await (async () => {
+const m11 = await (async () => {
 const EXAMPLES = {"gerald": {"name":"Gerald","species":"the lesser office giraffe","ground":"grass","body":{"length":1.3,"height":0.6,"color":"#f2b632","pattern":"spots","pattern_color":"#a65a1c"},"legs":[{"at":0.1,"length":1.4,"joints":2,"thick":0.16,"feet":"shoes","feet_color":"#2b2b33"},{"at":0.9,"length":1.4,"joints":2,"thick":0.16,"feet":"shoes","feet_color":"#2b2b33"}],"neck":{"length":1.6,"joints":2,"thick":0.24,"angle":70},"tail":{"length":0.6,"joints":2,"thick":0.08},"head":{"size":0.6,"ears":"round","eyes":2,"mouth":"smile","hat":"🎩"},"narrator":{"meet":"The lesser office giraffe. It was born this morning, already late.","first_try":"It has seen others walk. It feels ready. It is not.","learning":"Where a wiser animal would give up, Gerald schedules another attempt.","walks":"And there it is. Nobody taught him this. Nobody would have."}},
 "sausage": {"name":"Princess","species":"the royal sausage dog","ground":"grass","body":{"length":3,"height":0.62,"color":"#b5562f"},"legs":[{"at":0.04,"length":0.42,"joints":1,"thick":0.2,"feet":"paws","feet_color":"#7a3418"},{"at":0.96,"length":0.42,"joints":1,"thick":0.2,"feet":"paws","feet_color":"#7a3418"}],"tail":{"length":0.7,"joints":2,"thick":0.12},"head":{"size":0.75,"ears":"long","eyes":2,"mouth":"smile","hat":"👑"},"narrator":{"meet":"The royal sausage dog. Its front half has not met its back half in years.","first_try":"The front legs leave. Nobody has told the back legs.","learning":"A message sent from the head at breakfast reaches the tail by lunch.","walks":"At last, both ends agree on a direction. Historians will call it a miracle."}},
 "monday": {"name":"Monday","species":"the common Monday","ground":"grass","body":{"length":1.5,"height":1.35,"color":"#6f7f95","pattern":"stripes","pattern_color":"#5a687c"},"legs":[{"at":0.5,"length":0.6,"joints":2,"thick":0.22,"feet":"shoes","feet_color":"#23262e"}],"arms":[{"at":0.7,"length":1.15,"joints":2,"thick":0.13,"holds":"☕"}],"head":{"size":0.6,"color":"#8493a8","eyes":1,"ears":"none","mouth":"teeth"},"narrator":{"meet":"The common Monday. It arrives every week, and no one has ever seen it coming.","first_try":"Before its first coffee, the Monday is not aware that it has legs.","learning":"It is still trying. That is, in the end, what a Monday is.","walks":"Slowly, heavily, it moves forward. And behind it, already, there is another."}},
@@ -720,10 +836,11 @@ const { STEP } = m3;
 const { learn } = m4;
 const { judge, GOOD } = m5;
 const { chatPrompt, changePrompt, fixPrompt } = m6;
-const { landscape, creature, skyline, subtitle, board, brand, LAND } = m7;
-const { listen, wake, mute, isMuted, tape, tune, cheer } = m8;
-const { copyNow, send, shelfOf, chatTrip } = m9;
-const { EXAMPLES } = m10;
+const { surprise, remark, pullHead, pullTail, pullBody, nextHat, nextCoat, moreLegs } = m7;
+const { landscape, creature, handles, skyline, subtitle, board, brand, LAND } = m8;
+const { listen, wake, mute, isMuted, tape, tune, cheer, boing, pop } = m9;
+const { copyNow, send, shelfOf, chatTrip } = m10;
+const { EXAMPLES } = m11;
 
 const $ = (id) => document.getElementById(id), stage = $("stage"), pen = stage.getContext("2d"), online = location.protocol.startsWith("http");
 let current = null, rival = null, walked = null, show = null, film = null, problems = [], failed = null, link = "";
@@ -757,7 +874,7 @@ function learned() {
 
 // THE SHOW. meet → first → crowd → final → done
 const actor = (pet, habits, back = 0) => { const c = build(pet.recipe); for (const b of c.bones) b.x -= back; return { c, habits, w: watch(c), heard: new Map(), back }; };
-function begin(pet, part = "meet", others = null) { const s = { pet, rival: others, part: "", t: 0, ahead: 0, actors: [], cam: null, round: 0 }; enter(s, part); return s; }
+function begin(pet, part = "meet", others = null) { document.body.classList.toggle("moon", current.recipe.ground === "moon"); document.body.classList.remove("won"); const s = { pet, rival: others, part: "", t: 0, ahead: 0, actors: [], cam: null, round: 0 }; enter(s, part); return s; }
 function enter(s, part) {
   s.part = part; s.t = 0; s.ahead = 0; const p = s.pet;
   if (part === "meet") s.actors = [actor(p, null)];
@@ -785,20 +902,22 @@ function play(s, dt) {
 }
 function words(s, narrow) {
   const n = s.pet.recipe.narrator, r = s.pet.report, name = s.pet.recipe.name;
-  if (s.part === "meet") return { say: n.meet, big: name, small: s.pet.shared ? `A friend sent you this. Beat ${r.meters} m!` : s.pet.known ? s.pet.recipe.species : `${s.pet.recipe.species && !narrow ? `${s.pet.recipe.species}, ` : ""}has never walked before` };
+  if (s.part === "meet") return { say: held || s.pet.shaped && s.t < 5 ? remark(s.pet.recipe, s.pet.touched) : s.t > 3.5 && !s.filmed && !s.pet.known ? how(s.pet.recipe) : n.meet, big: name, small: s.pet.shared ? `A friend sent you this. Beat ${r.meters} m!` : s.pet.known ? s.pet.recipe.species : s.pet.before ? `New body. The old one walked ${s.pet.before} m` : `${s.pet.recipe.species && !narrow ? `${s.pet.recipe.species}, ` : ""}has never walked before` };
   if (s.part === "first") return { say: n.first_try, big: `Try ${s.pet.first.count}`, small: `${Math.max(0, s.actors[0].w.far).toFixed(1)} m` };
   if (s.part === "crowd") return { say: n.learning, big: `Try ${seen(s).toLocaleString("en")}`, small: `Best so far: ${Math.max(0, bestAt(s).far).toFixed(1)} m` };
   const a = s.actors.at(-1), far = a.w.far, line = r.works ? n.walks : "";
-  if (s.part === "final") return { say: s.t > 0.8 && s.t < 6 ? line : "", big: `${Math.max(0, far).toFixed(1)} m`, small: s.rival ? `${s.rival.recipe.name}: ${Math.max(0, s.actors[0].w.far).toFixed(1)} m` : `${Math.min(TRIAL, a.c.time).toFixed(1)} of ${TRIAL} seconds` };
-  if (s.rival) { const won = r.meters - s.rival.report.meters; return { say: "", big: won > 0 ? `${name} wins` : won < 0 ? `${s.rival.recipe.name} wins` : "A draw", small: `${r.meters} m against ${s.rival.report.meters} m` }; }
-  return { say: s.filmed && s.t > 1.8 ? "Describe yours to any AI and watch it learn: gigglegait" : r.works ? `${name} invented ${r.gait}.` : `${name} needs a different body.`, big: `${r.meters} m`, small: `in ${TRIAL} seconds` };
+  if (s.part === "final") return { say: s.t > 0.8 && s.t < 6 ? line : "", big: `${Math.max(0, far).toFixed(1)} m`, small: s.rival ? `${s.rival.recipe.name === name ? "The old one" : s.rival.recipe.name}: ${Math.max(0, s.actors[0].w.far).toFixed(1)} m` : `${Math.min(TRIAL, a.c.time).toFixed(1)} of ${TRIAL} seconds` };
+  if (s.rival) { const won = r.meters - s.rival.report.meters; return { say: "", big: won > 0 ? (name === s.rival.recipe.name ? "The new one wins" : `${name} wins`) : won < 0 ? (name === s.rival.recipe.name ? "The old one wins" : `${s.rival.recipe.name} wins`) : "A draw", small: `${r.meters} m against ${s.rival.report.meters} m` }; }
+  return { say: s.filmed && s.t > 1.8 ? "Describe yours to any AI and watch it learn: gigglegait" : r.works ? (s.pet.before && !s.filmed && s.t > 3 && rival && rival !== s.pet ? "Race the old body?" : `${name} invented ${r.gait}.`) : `${name} needs a different body.`, big: `${r.meters} m`, small: `in ${TRIAL} seconds${gain(s.pet)}` };
 }
 
+const how = (r) => `Pull its ${r.tail ? "head, body or tail" : "head or body"}. Tap it for a new hat, coat or legs.`;
 // The camera keeps the creature a little left of the middle.
+const gain = (p) => { const d = Math.round((p.report.meters - (p.before ?? 0)) * 10) / 10; return !p.before || !p.report.works ? "" : d > 0 ? `, ${d} m further than before` : d < 0 ? `, ${-d} m less than before` : ", the same as before"; };
 function camera(s, canvas, dpr, inset, dt) {
   const w = canvas.width, h = canvas.height, left = (inset.left ?? 0) * dpr, bottom = inset.bottom * dpr, b = s.pet.recipe.body, all = s.actors.flatMap((a) => a.c.bones), lead = s.actors.at(-1).c;
   const c0 = (s.size ??= (() => { const k = [build(s.pet.recipe), ...(s.rival ? [build(s.rival.recipe)] : [])].flatMap((c) => c.bones); return { tall: Math.max(...k.map((x) => x.y + x.r + x.h)) + s.pet.recipe.head.size, wide: Math.max(...k.map((x) => x.x)) - Math.min(...k.map((x) => x.x)) + 1 }; })());
-  const gy = h - bottom, talk = s.pet.recipe.narrator, room = gy - (inset.sky ? (s.low ??= skyline(pen, { w, left, dpr, sky: true, top: inset.top * dpr }, [talk.meet, talk.first_try, talk.learning, talk.walks])) : (inset.top + 74) * dpr), scale0 = Math.min(150 * dpr, room / (c0.tall * 1.18), (w - left) / (c0.wide * (s.part === "crowd" ? 2.1 : 1.75)));
+  const gy = h - bottom, talk = s.pet.recipe.narrator, room = Math.max(h * 0.2, gy - (inset.sky ? (s.low ??= skyline(pen, { w, left, dpr, sky: true, top: inset.top * dpr }, [talk.meet, s.filmed || s.pet.known ? "" : how(s.pet.recipe), talk.first_try, talk.learning, talk.walks])) : (inset.top + 74) * dpr)), scale0 = Math.min(150 * dpr, room / (c0.tall * 1.18), (w - left) / (c0.wide * (s.part === "crowd" ? 2.1 : 1.75)));
   let x = lead.torso.x + (s.part === "meet" || s.part === "done" ? 0.15 : 0.35) * b.length, scale = scale0;
   if (s.rival && s.part !== "meet") { const f = s.actors[0].c.torso.x, gap = Math.abs(f - lead.torso.x); scale = Math.max(scale0 * 0.3, Math.min(scale0, (w - left) / (gap + c0.wide * 1.75))); x = (f + lead.torso.x) / 2; }
   if (!s.cam) s.cam = { x, scale }; const k = 1 - Math.exp(-dt * 6); s.cam.x += (x - s.cam.x) * k; s.cam.scale += (scale - s.cam.scale) * k * 0.6;
@@ -809,7 +928,7 @@ const lane = (v, down) => { const gy = v.gy + down * v.dpr; return { ...v, gy, s
 function paint(ctx, canvas, s, dpr, inset, dt, now) {
   const v = camera(s, canvas, dpr, inset, dt), t = words(s, inset.sky), r = s.pet.report; landscape(ctx, v, s.pet.recipe.ground, { start: s.part !== "meet", finish: s.part === "done" && r.works ? r.meters : null });
   s.actors.forEach((a, i) => { const lead = i === s.actors.length - 1, low = a.c.head.touch[0] > 0 || a.c.head.touch[1] > 0; if (low) a.ouch = a.c.time; creature(ctx, lane(v, !s.rival ? 0 : lead ? 24 : -14), a.c, { alpha: lead || s.rival ? 1 : 0.3, now: lead ? now : 0, mood: a.c.time - (a.ouch ?? -9) < 0.6 ? "fell" : "" }); });
-  board(ctx, v, t.big, t.small); if (inset.brand) brand(ctx, v, "gigglegait"); subtitle(ctx, v, t.say);
+  s.view = v; if (s === show && !film && canShape()) s.spots = handles(ctx, v, s.actors[0].c, held?.part, now); board(ctx, v, t.big, t.small); if (inset.brand) brand(ctx, v, "gigglegait"); subtitle(ctx, v, t.say);
 }
 let last = 0;
 function tick(now) {
@@ -823,9 +942,50 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 
+// PULL AND TAP. The body can be changed by hand until the lessons begin.
+let held = null;
+const canShape = () => show?.part === "meet" && !current.known;
+function reshape(recipe, touched) {
+  const old = current, size = show.size; if (walked === old && !rival?.shared) rival = old; // the one that already walked is the one to beat
+  current = adopt(recipe); current.shaped = true; current.touched = touched; current.before = old.before; link = ""; show.pet = current; show.actors = [actor(current, null)]; show.t = 0; if (held) show.size = size; else { show.size = show.low = null; }
+  $("facts").textContent = `${recipe.name} is waiting for you to teach it.`; for (const b of $("shelf").children) b.setAttribute("aria-current", "false");
+}
+const spot = (e) => { const box = stage.getBoundingClientRect(), k = stage.width / box.width; return [(e.clientX - box.left) * k, (e.clientY - box.top) * k]; };
+// What is under the finger? A handle first, then the nearest part of the body.
+function grip([x, y]) {
+  const v = show.view, c = show.actors[0].c, d = v.dpr; const near = Object.entries(show.spots ?? {}).map(([k, p]) => [k, Math.hypot(p[0] - x, p[1] - y)]).sort((a, b) => a[1] - b[1])[0]; if (near?.[1] < 26 * d) return near[0];
+  let best = null, far = 16 * d; for (const b of c.bones) { const dx = x - v.sx(b.x), dy = v.sy(b.y) - y, along = Math.max(-b.h * v.scale, Math.min(b.h * v.scale, dx * b.c + dy * b.s)), gap = Math.hypot(dx - along * b.c, dy - along * b.s) - b.r * v.scale; if (gap < far) { far = gap; best = b.role; } }
+  return best === "neck" ? "head" : best === "arm" ? "body" : best;
+}
+const place = ([x, y]) => { const v = show.view, t = show.actors[0].c.torso; return [v.wx(x) - t.x, (v.gy - y) / v.scale - t.y]; };
+stage.addEventListener("touchstart", (e) => { if (canShape() && !film && show.view && grip(spot(e.touches[0]))) e.preventDefault(); }, { passive: false }); // pulling a creature must not scroll the page
+stage.addEventListener("pointerdown", (e) => {
+  if (!canShape() || film || held || !show.view || e.button) return; const at = spot(e), part = grip(at); if (!part) return; wake(); stage.setPointerCapture(e.pointerId);
+  const c = show.actors[0].c, tail = c.limbs.find((l) => l.role === "tail")?.bones.at(-1), from = place(at), end = part === "head" ? [c.head.x - c.torso.x, c.head.y - c.torso.y] : tail ? [tail.x + tail.c * tail.h - c.torso.x, tail.y + tail.s * tail.h - c.torso.y] : from;
+  held = { id: e.pointerId, part: part === "leg" ? "body" : part, tapped: part, at, from, off: [end[0] - from[0], end[1] - from[1]], recipe: current.recipe, moved: false, sang: 0 };
+});
+stage.addEventListener("pointermove", (e) => {
+  if (!held) { if (e.pointerType === "mouse") stage.style.cursor = canShape() && show.view && !film && grip(spot(e)) ? "grab" : ""; return; } if (e.pointerId !== held.id || !canShape()) return;
+  const p = spot(e), v = show.view; if (!held.moved && Math.hypot(p[0] - held.at[0], p[1] - held.at[1]) < 7 * v.dpr) return; held.moved = true; stage.style.cursor = "grabbing";
+  const q = place(p), to = [q[0] + held.off[0], q[1] + held.off[1]];
+  if (held.part === "head") reshape(pullHead(held.recipe, to), "head"); else if (held.part === "tail") reshape(pullTail(held.recipe, to), "tail");
+  else reshape(pullBody(held.recipe, (held.at[1] - p[1]) / v.scale, ((p[0] - held.at[0]) / v.scale) * (held.from[0] < -0.2 * held.recipe.body.length ? -2 : 2)), "body");
+  if (performance.now() - held.sang > 70) { held.sang = performance.now(); boing(Math.min(2, Math.hypot(p[0] - held.at[0], p[1] - held.at[1]) / (120 * v.dpr))); }
+});
+const release = (e) => {
+  if (!held || e.pointerId !== held.id) return; const h = held; held = null; stage.style.cursor = ""; if (!canShape()) return;
+  if (h.moved) { show.size = show.low = null; pop(); return; } if (e.type !== "pointerup") return;
+  if (h.tapped !== "tail") { reshape(...(h.tapped === "head" ? [nextHat(current.recipe), "hat"] : h.tapped === "leg" ? [moreLegs(current.recipe), "legs"] : [nextCoat(current.recipe), "coat"])); pop(current.recipe.legs.length); }
+};
+stage.addEventListener("pointerup", release); stage.addEventListener("pointercancel", release);
+// Back to the drawing board after a walk, and a made-up creature for people without an idea.
+function redraw() { if (film) return; const p = current; if (p.shared) { current = adopt(p.recipe); link = ""; } else { current = adopt(p.recipe); if (p.report?.works) walked = p; if (walked && !rival?.shared) rival = walked; } if (p.report?.works) current.before = p.report.meters; show = begin(current); show.t = 9; $("shape").hidden = $("race").hidden = true; highlight(false); lesson(); }
+function roll() { if (film) return; wake(); history.replaceState(null, "", location.pathname + location.search); $("answer").value = ""; open(surprise(Math.floor(Math.random() * 1e6)), { key: "dice" }); current.shaped = true; show.t = 9; pop(Math.floor(Math.random() * 5)); if (innerWidth <= 820) scrollTo({ top: 0, behavior: "smooth" }); }
+
+const short = (name) => (name.length < (innerWidth > 820 ? 16 : innerWidth > 350 ? 11 : 9) ? name : "it"), lesson = () => main(`Teach ${short(current.recipe.name)} to walk`, teach);
 function main(label, fn) { $("go").textContent = label; $("go").onclick = fn; }
 function teach() { if (film) return; wake(); while (current.work && current.count < 12) study(current, 1); // the clumsiest of the first twelve is the one to watch
-  $("facts").textContent = `${current.recipe.name} is practising…`; show = begin(current, "first"); $("race").hidden = true; main("Skip to the walk", skip); }
+  held = null; $("shape").hidden = true; $("facts").textContent = `${current.recipe.name} is practising…`; show = begin(current, "first"); $("race").hidden = true; main("Skip to the walk", skip); }
 function skip() { if (film) return; toast(current.done ? "" : "Still learning…"); if (!current.done) { while (current.work) study(current, 50); } $("toast").classList.remove("on"); walk(); }
 function walk() { if (film) return; wake(); show = begin(current, "final"); $("race").hidden = true; main("Start again", walk); }
 function race() { if (film) return; wake(); show = begin(current, "final", rival); $("race").hidden = true; main("Start again", race); }
@@ -835,7 +995,8 @@ function finish() {
   const r = current.report; $("facts").textContent = r.works ? `${r.name}: ${r.meters} metres in ${r.seconds} seconds. It invented ${r.gait}.` : `${r.name} hasn't found a way to walk.`;
   if (!r.works) trouble("It can't get going", r.problems); else if (!current.shared) walked = current;
   cheer(show.rival ? current.report.meters >= show.rival.report.meters : current.report.works); main("Walk again", walk);
-  $("race").hidden = !rival || rival === current; if (rival) $("race").textContent = show.rival ? "Race again" : `Race ${rival.recipe.name}`;
+  $("shape").hidden = false; if (current.shaped && r.works) { kept.keep({ name: current.recipe.name, text: JSON.stringify(current.recipe), far: r.meters }); showMine("mine0"); }
+  document.body.classList.toggle("won", r.works); $("race").hidden = !rival || rival === current; if (rival) $("race").textContent = show.rival ? (innerWidth > 820 ? "Race again" : "Rematch") : rival.recipe.name === current.recipe.name ? (innerWidth > 820 ? "Race the old one" : "Race") : `Race ${short(rival.recipe.name)}`;
 }
 
 function open(input, { key = null, shared = false } = {}) {
@@ -849,11 +1010,11 @@ function open(input, { key = null, shared = false } = {}) {
     trouble(typeof input === "string" && !input.includes("{") ? "That isn't a creature yet" : "Your AI slipped up. Send it this:", e instanceof RecipeError ? e.problems : ["gigglegait couldn't build this creature. Ask your AI for a simpler one."], { fixable: !shared }); return false;
   }
   if (walked && !rival?.shared && walked.recipe.name !== recipe.name) rival = walked; // race the last creature that walked, or the one a friend sent
-  current = adopt(recipe, habits); $("share").hidden = false; highlight(false); failed = null; link = ""; trouble("", []); $("race").hidden = true; show = begin(current);
+  current = adopt(recipe, habits); $("share").hidden = false; highlight(false); held = null; $("shape").hidden = true; failed = null; link = ""; trouble("", []); $("race").hidden = true; show = begin(current);
   document.body.style.background = LAND[recipe.ground].ground; document.title = `${recipe.name}, a gigglegait creature`;
   stage.setAttribute("aria-label", `${recipe.name}${recipe.species ? `, ${recipe.species}` : ""}. ${Object.values(recipe.narrator).join(" ")}`);
   $("facts").textContent = `${recipe.name} is waiting for you to teach it.`; for (const b of $("shelf").children) b.setAttribute("aria-current", String(b.dataset.key === key));
-  if (habits) { learned(); if (shared && online) { rival = current; current.shared = true; } main("Watch it walk", walk); } else main(`Teach ${recipe.name.length < 16 ? recipe.name : "it"} to walk`, teach);
+  if (habits) { learned(); if (shared && online) { rival = current; current.shared = true; } main("Watch it walk", walk); } else lesson();
   return true;
 }
 
@@ -869,7 +1030,7 @@ function readAnswer() {
 }
 $("answer").addEventListener("paste", () => setTimeout(readAnswer));
 $("answer").addEventListener("input", (e) => { clearTimeout(typing); if (e.inputType !== "insertFromPaste") typing = setTimeout(readAnswer, 700); });
-$("race").onclick = race;
+$("race").onclick = race; $("tell").onclick = () => $("share").click(); $("shape").onclick = redraw;
 const SVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="${d}"/></svg>`, ON = SVG("M16.5 8.5a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"), OFF = SVG("m17 9 5 6m0-6-5 6");
 $("sound").innerHTML = ON;
 $("sound").onclick = () => { const m = !isMuted(); mute(m); $("sound").innerHTML = m ? OFF : ON; $("sound").setAttribute("aria-label", m ? "Turn the sound on" : "Turn the sound off"); };
@@ -918,9 +1079,9 @@ addEventListener("hashchange", fromLink);
 // Your own come first. They are kept in this browser only.
 function showMine(now = "") {
   $("shelf").querySelectorAll("[data-mine]").forEach((b) => b.remove()); $("forget").hidden = !kept.list().length && !kept.wish;
-  const at = $("shelf").querySelector("button:not(#begin)"); if (now) for (const b of $("shelf").querySelectorAll("button")) b.setAttribute("aria-current", "false");
+  const at = $("shelf").querySelector("button:not(#begin, #dice)"); if (now) for (const b of $("shelf").querySelectorAll("button")) b.setAttribute("aria-current", "false");
   kept.list().filter((o) => typeof o.text === "string" && typeof o.name === "string").forEach((o, i) => {
-    const b = document.createElement("button"); b.dataset.key = b.dataset.mine = `mine${i}`; b.title = o.name; b.setAttribute("aria-label", o.name); b.append(Object.assign(document.createElement("span"), { textContent: "⭐" })); b.append(true ? o.name : Object.assign(document.createElement("small"), { textContent: o.name }));
+    const b = document.createElement("button"); b.dataset.key = b.dataset.mine = `mine${i}`; b.title = o.name; b.setAttribute("aria-label", o.name); b.append(Object.assign(document.createElement("span"), { textContent: o.far > 0 ? `${Math.round(o.far * 10) / 10} m` : "⭐", className: o.far > 0 ? "far" : "" })); b.append(true ? o.name : Object.assign(document.createElement("small"), { textContent: o.name }));
     b.setAttribute("aria-current", String(b.dataset.key === now)); b.onclick = () => { if (film) return; history.replaceState(null, "", location.pathname + location.search); $("answer").value = ""; open(o.text, { key: b.dataset.key }); scrollTo({ top: 0 }); }; $("shelf").insertBefore(b, at);
   });
 }
@@ -931,6 +1092,7 @@ for (const [key, r] of Object.entries(EXAMPLES)) {
 }
 // On a phone the first screen starts with a way to make your own.
 { const b = document.createElement("button"); b.id = "begin"; b.setAttribute("aria-label", "Make your own"); b.append(Object.assign(document.createElement("span"), { textContent: "+" }), "Make your own"); b.onclick = () => { $("wish").scrollIntoView({ block: "center" }); $("wish").focus({ preventScroll: true }); }; $("shelf").prepend(b); }
+{ const b = document.createElement("button"); b.id = b.dataset.key = "dice"; b.append(Object.assign(document.createElement("span"), { textContent: "🎲" }), "Surprise me"); b.onclick = roll; if ($("begin")) $("begin").after(b); else $("shelf").prepend(b); }
 showMine();
 const given = $("creature-recipe"); // set when an AI agent saved this page with a creature inside
 if (!(await fromLink())) { const [key, r] = Object.entries(EXAMPLES)[0]; if (!(given && open(given.textContent, { shared: true }))) open(r, { key }); if (location.hash.startsWith("#pet=")) brokenLink(); }

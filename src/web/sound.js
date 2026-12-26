@@ -39,4 +39,7 @@ export function tune(part) {
   if (!ctx || !TUNES[part]) { due = 0; return; } const t = ctx.currentTime; if (!due || due < t - 0.5) { due = t + 0.05; beat = 0; }
   while (due < t + 0.12) { const l = TUNES[part], n = l[beat % l.length], wait = due - t; if (n >= 0) { tone(NOTE(n), 0.13, 0.32, { type: "triangle", wait }); tone(NOTE(n) * 2, 0.04, 0.16, { wait }); } if (part !== "first" && part !== "meet" && beat % 4 === 0) tone(NOTE(beat % 8 ? 3 : 0) / 2, 0.2, 0.4, { type: "triangle", wait }); beat++; due += part === "final" ? 0.17 : 0.21; }
 }
+// A rubber band: the longer it gets, the higher it sings.
+export function boing(v) { if (ctx) tone(180 + 260 * v, 0.14, 0.12, { type: "triangle", to: 200 + 300 * v }); }
+export function pop(n = 0) { if (ctx) { tone(420 + 60 * (n % 5), 0.25, 0.14, { to: 840 + 90 * (n % 5) }); hiss(0.06, 0.04, 3000); } }
 export function cheer(good) { if (!ctx) return; (good ? [0, 2, 3, 5, 7] : [4, 3, 1, 0]).forEach((n, i) => tone(NOTE(n) * 2, 0.3, good ? 1.6 : 0.6, { type: "triangle", wait: i * (good ? 0.09 : 0.22) })); }
