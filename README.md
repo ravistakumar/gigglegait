@@ -4,9 +4,9 @@
 
 **[Open gigglegait](https://ravistakumar.github.io/gigglegait/)** on your phone or computer. Nothing to install, no account.
 
-[![Someone types an idea into gigglegait and taps their AI, and the AI writes a small recipe. They come back and tap once to paste the answer. A round grey creature called Monday falls over, practises, and learns to walk. Then they give it four legs, a top hat and a long neck by hand, and the new body beats the old one in a race.](docs/film.gif)](docs/film.mp4)
+[![A giraffe tries to walk and falls over. Then someone types an idea into gigglegait and taps their AI, and the AI writes a small recipe. They come back and tap once to paste the answer. A round grey creature called Monday falls over, practises, and learns to walk. Then they give it four legs, a top hat and a long neck by hand, and the new body beats the old one in a race.](docs/film.gif)](docs/film.mp4)
 
-<sub>44 seconds, no sound. [Sharper video](docs/film.mp4). The page is real. The chat is a mock-up, and its answer is [one of the examples](examples/monday.json).</sub>
+<sub>42 seconds, no sound. [Sharper video](docs/film.mp4). The page is real, and the walks are shown faster than they happen. The chat is a mock-up, and its answer is [one of the examples](examples/monday.json).</sub>
 
 Your brother who is always late. Your cat. Monday. Your AI designs the body and writes the narrator's lines. gigglegait builds it with real physics and lets it practise 1,600 times. Nobody animates the walk: the early tries end in a heap, and it works out the rest by itself.
 
