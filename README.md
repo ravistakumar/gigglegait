@@ -15,8 +15,8 @@ At the end you get a short nature documentary, a distance and a name for the wal
 ## Make one
 
 1. [Open gigglegait](https://ravistakumar.github.io/gigglegait/).
-2. Say who it is and press **Copy it for my AI**. Paste that into ChatGPT, Claude, Gemini or any other chatbot. The answer looks like code. That is right: copy all of it.
-3. Paste the answer back and press the yellow **Teach … to walk** button.
+2. Say who it is and tap **ChatGPT**, **Claude** or **Gemini**. Your request is copied and the chat opens: paste it there and send it. Any other chatbot works too. The answer looks like code. That is right: copy all of it.
+3. Come back, press **Paste the answer**, then press the yellow **Teach … to walk** button.
 
 The whole app is one file, so you can also keep it: open [`gigglegait.html`](gigglegait.html) here on GitHub, press the download button, and open the saved file on your computer. It works offline. gigglegait itself sends nothing anywhere: the only thing that sees your idea is the chatbot you paste it into.
 

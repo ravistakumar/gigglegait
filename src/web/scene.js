@@ -106,9 +106,12 @@ function head(ctx, v, c, line, now, mood) {
 export function lines(ctx, text, max) { const out = [""]; for (const w of text.split(" ")) { const t = `${out.at(-1)} ${w}`.trim(); if (ctx.measureText(t).width > max && out.at(-1)) out.push(w); else out[out.length - 1] = t; } return out; }
 // The same number of lines, but of about the same length, so no word is left alone at the end.
 export function even(ctx, text, max) { const n = lines(ctx, text, max).length; let lo = max * 0.4, hi = max; for (let i = 0; i < 8; i++) { const m = (lo + hi) / 2; if (lines(ctx, text, m).length > n) lo = m; else hi = m; } return lines(ctx, text, hi); }
+const tiny = (v) => (v.sky ? Math.min(20 * v.dpr, (v.w - v.left) / 22) : Math.min(23 * v.dpr, (v.w - v.left) / 19));
+// How far down the longest of these texts reaches when the words are in the sky.
+export function skyline(ctx, v, texts) { const s = tiny(v); ctx.font = `600 ${s}px ${FONT}`; const n = Math.max(1, ...texts.filter(Boolean).map((t) => even(ctx, t, Math.min(620 * v.dpr, (v.w - v.left) * 0.86)).length)); return v.top + 78 * v.dpr + s * (1.4 + (n - 1) * 1.32); }
 export function subtitle(ctx, v, text) {
-  if (!text) return; const d = v.dpr, size = Math.min(23 * d, (v.w - v.left) / 19), mid = v.left + (v.w - v.left) / 2; ctx.font = `600 ${size}px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
-  const l = even(ctx, text, Math.min(620 * d, (v.w - v.left) * 0.86)), step = size * 1.32, wide = Math.max(...l.map((t) => ctx.measureText(t).width)) + size * 1.5, y = v.sky ? v.top + 92 * d + size : v.say - (l.length - 1) * step; // on a phone the words go in the sky
+  if (!text) return; const d = v.dpr, size = tiny(v), mid = v.left + (v.w - v.left) / 2; ctx.font = `600 ${size}px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  const l = even(ctx, text, Math.min((v.sky ? 620 : 840) * d, (v.w - v.left) * 0.86)), step = size * 1.32, wide = Math.max(...l.map((t) => ctx.measureText(t).width)) + size * 1.5, y = v.sky ? v.top + 78 * d + size : v.say - (l.length - 1) * step; // on a phone the words go in the sky
   ctx.fillStyle = "#1a2224"; ctx.beginPath(); ctx.roundRect(mid - wide / 2, y - size * 1.25, wide, l.length * step + size * 0.6, size * 0.5); ctx.fill();
   ctx.fillStyle = "#fff"; l.forEach((t, i) => ctx.fillText(t, mid, y + i * step));
 }

@@ -4,22 +4,17 @@ import { STEP } from "../core/physics.js";
 import { learn } from "../core/learn.js";
 import { judge, GOOD } from "../core/report.js";
 import { chatPrompt, changePrompt, fixPrompt } from "../core/prompt.js";
-import { landscape, creature, subtitle, board, brand, LAND } from "./scene.js";
+import { landscape, creature, skyline, subtitle, board, brand, LAND } from "./scene.js";
 import { listen, wake, mute, isMuted, tape, tune, cheer } from "./sound.js";
+import { copyNow, send, shelfOf, chatTrip } from "./trip.js";
 import { EXAMPLES } from "./examples.js";
 
 const $ = (id) => document.getElementById(id), stage = $("stage"), pen = stage.getContext("2d"), online = location.protocol.startsWith("http");
 let current = null, rival = null, walked = null, show = null, film = null, problems = [], failed = null, link = "";
 
 function toast(message) { $("toast").textContent = message; $("toast").classList.add("on"); clearTimeout(toast.timer); toast.timer = setTimeout(() => $("toast").classList.remove("on"), 3200); }
-async function copy(value, done) {
-  try { await navigator.clipboard.writeText(value); } catch {
-    const t = document.createElement("textarea"); t.value = value; t.style.position = "fixed"; t.style.opacity = "0"; document.body.append(t); t.select(); const ok = document.execCommand("copy"); t.remove();
-    if (!ok) { toast("Your browser didn't allow copying."); return; }
-  }
-  toast(done);
-}
-function trouble(title, list, { fixable = true } = {}) {
+const copy = async (value, done) => toast((await copyNow(value)) ? done : "Your browser didn't allow copying."), kept = shelfOf("gigglegait");
+function trouble(title, list, { fixable = true } = {}) { const again = /^That isn/.test(title); if (again) list = ["This looks like ordinary chat. Copy your AI's whole answer and paste it here. If it only chatted, send my request again."]; $("fix").textContent = again ? "Copy my request again" : "Copy a fix request for my AI"; $("fix").dataset.again = again ? "1" : "";
   problems = list; $("fix").hidden = !fixable; $("trouble").hidden = !list.length; $("trouble").querySelector("h3").textContent = title;
   $("trouble").querySelector("ul").replaceChildren(...list.map((p) => Object.assign(document.createElement("li"), { textContent: p })));
 }
@@ -87,7 +82,7 @@ function words(s, narrow) {
 function camera(s, canvas, dpr, inset, dt) {
   const w = canvas.width, h = canvas.height, left = (inset.left ?? 0) * dpr, bottom = inset.bottom * dpr, b = s.pet.recipe.body, all = s.actors.flatMap((a) => a.c.bones), lead = s.actors.at(-1).c;
   const c0 = (s.size ??= (() => { const k = [build(s.pet.recipe), ...(s.rival ? [build(s.rival.recipe)] : [])].flatMap((c) => c.bones); return { tall: Math.max(...k.map((x) => x.y + x.r + x.h)) + s.pet.recipe.head.size, wide: Math.max(...k.map((x) => x.x)) - Math.min(...k.map((x) => x.x)) + 1 }; })());
-  const gy = h - bottom, room = gy - (inset.top + 74) * dpr, scale0 = Math.min(150 * dpr, room / (c0.tall * 1.18), (w - left) / (c0.wide * (s.part === "crowd" ? 2.1 : 1.75)));
+  const gy = h - bottom, talk = s.pet.recipe.narrator, room = gy - (inset.sky ? (s.low ??= skyline(pen, { w, left, dpr, sky: true, top: inset.top * dpr }, [talk.meet, talk.first_try, talk.learning, talk.walks])) : (inset.top + 74) * dpr), scale0 = Math.min(150 * dpr, room / (c0.tall * 1.18), (w - left) / (c0.wide * (s.part === "crowd" ? 2.1 : 1.75)));
   let x = lead.torso.x + (s.part === "meet" || s.part === "done" ? 0.15 : 0.35) * b.length, scale = scale0;
   if (s.rival && s.part !== "meet") { const f = s.actors[0].c.torso.x, gap = Math.abs(f - lead.torso.x); scale = Math.max(scale0 * 0.3, Math.min(scale0, (w - left) / (gap + c0.wide * 1.75))); x = (f + lead.torso.x) / 2; }
   if (!s.cam) s.cam = { x, scale }; const k = 1 - Math.exp(-dt * 6); s.cam.x += (x - s.cam.x) * k; s.cam.scale += (scale - s.cam.scale) * k * 0.6;
@@ -106,7 +101,7 @@ function tick(now) {
   const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(stage.clientWidth * dpr), H = Math.round(stage.clientHeight * dpr), wide = innerWidth > 820;
   if (stage.width !== W || stage.height !== H) { stage.width = W; stage.height = H; if (show) show.cam = null; }
   if (show && !film) { play(show, dt); tune(show.part === "meet" ? "" : show.part); }
-  if (show) paint(pen, stage, show, dpr, wide ? { left: 372, top: 20, bottom: 272, say: 192 } : { top: 12, bottom: 196, sky: true }, dt, now);
+  if (show) paint(pen, stage, show, dpr, wide ? { left: 372, top: 20, bottom: 272, say: 192 } : { top: 36, bottom: 196, sky: true }, dt, now);
   if (film) film.tick(dt, now);
   if (current?.work && show && show.part !== "meet") study(current, film ? 3 : 8);
   requestAnimationFrame(tick);
@@ -135,7 +130,7 @@ function open(input, { key = null, shared = false } = {}) {
     recipe = parseRecipe(data); if (habits && (habits.length !== build(recipe).knobs.length || habits.some((h) => !(h >= 0 && h <= 1)))) habits = null;
   } catch (e) {
     if (!(e instanceof RecipeError)) console.error(e); failed = shared ? null : input;
-    trouble("This recipe needs a fix first", e instanceof RecipeError ? e.problems : ["gigglegait couldn't build this creature. Ask your AI for a simpler one."], { fixable: !shared }); return false;
+    trouble(typeof input === "string" && !input.includes("{") ? "That isn't a creature yet" : "Your AI slipped up. Send it this:", e instanceof RecipeError ? e.problems : ["gigglegait couldn't build this creature. Ask your AI for a simpler one."], { fixable: !shared }); return false;
   }
   if (walked && !rival?.shared && walked.recipe.name !== recipe.name) rival = walked; // race the last creature that walked, or the one a friend sent
   current = adopt(recipe, habits); $("share").hidden = false; highlight(false); failed = null; link = ""; trouble("", []); $("race").hidden = true; show = begin(current);
@@ -148,12 +143,13 @@ function open(input, { key = null, shared = false } = {}) {
 
 const mode = () => document.querySelector("[name=mode]:checked").value, hints = { new: "My brother Tom, who is very tall and always late", change: "Give it one more leg and put it on the moon" };
 document.querySelectorAll("[name=mode]").forEach((r) => (r.onchange = () => { $("wish").placeholder = hints[mode()]; })); $("wish").placeholder = hints.new;
-$("copy").onclick = () => copy(mode() === "change" && current ? changePrompt($("wish").value, current.recipe) : chatPrompt($("wish").value), "Copied. Now paste it into your AI.");
-$("fix").onclick = () => copy(fixPrompt(problems, failed ?? current?.recipe), "Copied. Paste it into the same chat.");
+const travel = chatTrip({ shelf: kept, say: toast, request: () => mode() === "change" && current ? changePrompt($("wish").value, current.recipe) : chatPrompt($("wish").value), answer: async (t) => { $("answer").value = t; await readAnswer(); if (!$("trouble").hidden) $("trouble").scrollIntoView({ block: "center" }); } });
+$("fix").onclick = () => travel.leave($("fix").dataset.again ? chatPrompt($("wish").value) : fixPrompt(problems, failed ?? current?.recipe));
 let typing;
 function readAnswer() {
   if (film) return; if (!$("answer").value.trim()) { trouble("", []); return; }
-  if (open($("answer").value)) { history.replaceState(null, "", location.pathname + location.search); if (innerWidth <= 820) scrollTo({ top: 0, behavior: "smooth" }); toast("It's alive. Teach it to walk."); }
+  if (travel.own($("answer").value)) return;
+  if (open($("answer").value)) { travel.home(!problems.length); if (!problems.length) { kept.keep({ name: String(current?.name ?? current?.recipe?.name ?? document.title), text: $("answer").value }); showMine("mine0"); } history.replaceState(null, "", location.pathname + location.search); if (innerWidth <= 820) scrollTo({ top: 0, behavior: "smooth" }); toast("It's alive. Teach it to walk."); }
 }
 $("answer").addEventListener("paste", () => setTimeout(readAnswer));
 $("answer").addEventListener("input", (e) => { clearTimeout(typing); if (e.inputType !== "insertFromPaste") typing = setTimeout(readAnswer, 700); });
@@ -195,7 +191,7 @@ async function unpack(s) {
 // The link is made as soon as the learning is over, because Safari only allows copying right at the click.
 function makeLink() { const pet = current; if (online) pack({ recipe: pet.recipe, habits: pet.best.habits }).then((z) => { if (pet === current) link = `${location.origin}${location.pathname}#pet=${z}`; }, () => {}); }
 if (!online) { $("share").textContent = "Copy the recipe"; }
-$("share").onclick = () => { if (link) copy(link, "Link copied. Can they beat it?"); else if (!online && current) copy(JSON.stringify(current.recipe, null, 2), "Copied. Your friend can paste it into step 2."); else toast("Teach it to walk first."); };
+$("share").onclick = () => { if (link) send({ title: document.title, url: link, copied: "Link copied. Can they beat it?", say: toast }); else if (!online && current) copy(JSON.stringify(current.recipe, null, 2), "Copied. Your friend can paste it into step 2."); else toast("Teach it to walk first."); };
 const brokenLink = () => trouble("This link is broken", ["Part of the link is missing. Ask for it again, or start a new creature."], { fixable: false });
 async function fromLink() {
   if (!location.hash.startsWith("#pet=")) return false; const found = location.hash.match(/^#pet=([\w-]+)$/) ?? [];
@@ -203,10 +199,23 @@ async function fromLink() {
 }
 addEventListener("hashchange", fromLink);
 
+// Your own come first. They are kept in this browser only.
+function showMine(now = "") {
+  $("shelf").querySelectorAll("[data-mine]").forEach((b) => b.remove()); $("forget").hidden = !kept.list().length && !kept.wish;
+  const at = $("shelf").querySelector("button:not(#begin)"); if (now) for (const b of $("shelf").querySelectorAll("button")) b.setAttribute("aria-current", "false");
+  kept.list().filter((o) => typeof o.text === "string" && typeof o.name === "string").forEach((o, i) => {
+    const b = document.createElement("button"); b.dataset.key = b.dataset.mine = `mine${i}`; b.title = o.name; b.setAttribute("aria-label", o.name); b.append(Object.assign(document.createElement("span"), { textContent: "⭐" })); b.append(true ? o.name : Object.assign(document.createElement("small"), { textContent: o.name }));
+    b.setAttribute("aria-current", String(b.dataset.key === now)); b.onclick = () => { if (film) return; history.replaceState(null, "", location.pathname + location.search); $("answer").value = ""; open(o.text, { key: b.dataset.key }); scrollTo({ top: 0 }); }; $("shelf").insertBefore(b, at);
+  });
+}
+$("forget").onclick = () => { kept.clear(); $("wish").value = ""; travel.home(); showMine(); toast("Forgotten. Nothing of yours is kept here now."); };
 for (const [key, r] of Object.entries(EXAMPLES)) {
   const b = document.createElement("button"); b.dataset.key = key; b.append(Object.assign(document.createElement("span"), { textContent: { gerald: "🦒", sausage: "🌭", monday: "☕", noodle: "🧣", hop: "🐔" }[key] }), r.name);
   b.onclick = () => { if (film) return; history.replaceState(null, "", location.pathname + location.search); $("answer").value = ""; open(r, { key }); if (innerWidth <= 820) scrollTo({ top: 0, behavior: "smooth" }); }; $("shelf").append(b);
 }
+// On a phone the first screen starts with a way to make your own.
+{ const b = document.createElement("button"); b.id = "begin"; b.setAttribute("aria-label", "Make your own"); b.append(Object.assign(document.createElement("span"), { textContent: "+" }), "Make your own"); b.onclick = () => { $("wish").scrollIntoView({ block: "center" }); $("wish").focus({ preventScroll: true }); }; $("shelf").prepend(b); }
+showMine();
 const given = $("creature-recipe"); // set when an AI agent saved this page with a creature inside
 if (!(await fromLink())) { const [key, r] = Object.entries(EXAMPLES)[0]; if (!(given && open(given.textContent, { shared: true }))) open(r, { key }); if (location.hash.startsWith("#pet=")) brokenLink(); }
 requestAnimationFrame(tick);
