@@ -87,8 +87,9 @@ function camera(s, canvas, dpr, inset, dt) {
   const c0 = (s.size ??= (() => { const k = [build(s.pet.recipe), ...(s.rival ? [build(s.rival.recipe)] : [])].flatMap((c) => c.bones); return { tall: Math.max(...k.map((x) => x.y + x.r + x.h)) + s.pet.recipe.head.size, wide: Math.max(...k.map((x) => x.x)) - Math.min(...k.map((x) => x.x)) + 1 }; })());
   const gy = h - bottom, talk = s.pet.recipe.narrator, room = Math.max(h * 0.2, gy - (inset.sky ? (s.low ??= skyline(pen, { w, left, dpr, sky: true, top: inset.top * dpr }, [talk.meet, s.filmed || s.pet.known ? "" : how(s.pet.recipe), talk.first_try, talk.learning, talk.walks])) : (inset.top + 74) * dpr)), scale0 = Math.min(150 * dpr, room / (c0.tall * 1.18), (w - left) / (c0.wide * (s.part === "crowd" ? 2.1 : 1.75)));
   let x = lead.torso.x + (s.part === "meet" || s.part === "done" ? 0.15 : 0.35) * b.length, scale = scale0;
-  if (s.rival && s.part !== "meet") { const f = s.actors[0].c.torso.x, gap = Math.abs(f - lead.torso.x); scale = Math.max(scale0 * 0.3, Math.min(scale0, (w - left) / (gap + c0.wide * 1.75))); x = (f + lead.torso.x) / 2; }
-  if (!s.cam) s.cam = { x, scale }; const k = 1 - Math.exp(-dt * 6); s.cam.x += (x - s.cam.x) * k; s.cam.scale += (scale - s.cam.scale) * k * 0.6;
+  // In a race everything from the last tail to the first nose stays in the picture, with a little air on both sides.
+  let most = Infinity, span = null; if (s.rival && s.part !== "meet") { const ends = s.actors.map((a) => { const l = a.c.bones, air = (a.r ?? s.pet.recipe).head?.size ?? 0.3; return [Math.min(...l.map((q) => q.x - q.r - q.h)), Math.max(...l.map((q) => q.x + q.r + q.h)) + air * 0.6]; }), from = Math.min(...ends.map((e) => e[0])), to = Math.max(...ends.map((e) => e[1])); most = (w - left) * 0.9 / (to - from); scale = Math.max(scale0 * 0.2, Math.min(scale0, most)); x = (from + to) / 2; span = [from, to]; }
+  if (!s.cam) s.cam = { x, scale }; const k = 1 - Math.exp(-dt * 6); s.cam.x += (x - s.cam.x) * k; s.cam.scale += (scale - s.cam.scale) * k * 0.6; if (s.cam.scale > most * 1.06) s.cam.scale = most * 1.06; if (span) { const half = (w - left) * 0.48 / s.cam.scale; s.cam.x = Math.min(span[0] + half, Math.max(span[1] - half, s.cam.x)); }
   const v = { w, h, dpr, left, gy, x: s.cam.x, scale: s.cam.scale, say: h - (inset.say ?? 30) * dpr, sky: inset.sky, brand: inset.brand, top: (inset.top ?? 0) * dpr, tall: c0.tall }, mid = left + (w - left) / 2;
   v.sx = (m) => mid + (m - v.x) * v.scale; v.sy = (m) => gy - m * v.scale; v.wx = (p) => (p - mid) / v.scale + v.x; return v;
 }
@@ -175,7 +176,7 @@ function open(input, { key = null, shared = false } = {}) {
     recipe = parseRecipe(data); if (habits && (habits.length !== build(recipe).knobs.length || habits.some((h) => !(h >= 0 && h <= 1)))) habits = null;
   } catch (e) {
     if (!(e instanceof RecipeError)) console.error(e); failed = shared ? null : input;
-    trouble(typeof input === "string" && !input.includes("{") ? "That isn't a creature yet" : "Your AI slipped up. Send it this:", e instanceof RecipeError ? e.problems : ["gigglegait couldn't build this creature. Ask your AI for a simpler one."], { fixable: !shared }); return false;
+    trouble(typeof input === "string" && !/\{\s*["\u201c\u201d]/.test(input) ? "That isn't a creature yet" : "Your AI slipped up. Send it this:", e instanceof RecipeError ? e.problems : ["gigglegait couldn't build this creature. Ask your AI for a simpler one."], { fixable: !shared }); return false;
   }
   if (walked && !rival?.shared && walked.recipe.name !== recipe.name) rival = walked; // race the last creature that walked, or the one a friend sent
   current = adopt(recipe, habits); $("share").hidden = false; highlight(false); held = null; $("shape").hidden = true; failed = null; link = ""; trouble("", []); $("race").hidden = true; show = begin(current);

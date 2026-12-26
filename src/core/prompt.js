@@ -71,7 +71,7 @@ ${FORMAT} Send the whole recipe, not only the changes.`;
 export const fixPrompt = (problems, recipe) => `The creature you designed needs a change. gigglegait found this. ${DATA}
 ${problems.map((p) => `- ${p}`).join("\n")}
 
-Fix it and keep its character.${recipe ? `\n\nTHE RECIPE ${DATA}\n${typeof recipe === "string" ? recipe.slice(0, 20000) : JSON.stringify(recipe, null, 1)}` : ""}
+Fix it and keep its character.${recipe ? `\n\nTHE RECIPE ${DATA}\n${typeof recipe === "string" ? recipe.replace(/`{3,}[ \t]*\w*\n?/g, "").slice(-20000) : JSON.stringify(recipe, null, 1)}` : ""}
 
 THE FORMAT
 ${GUIDE}
